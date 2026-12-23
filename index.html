@@ -830,10 +830,11 @@ body[data-area=Maps] .map-layout{position:absolute;inset:0;display:grid;grid-tem
 .map-wrap>.carto-options{left:102px;top:66px;max-width:calc(100% - 114px);display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;padding:4px 12px;min-height:44px}
 .map-wrap:has(.map-neighbours:not(:empty))>.carto-options{top:110px}
 .carto-options>span{color:var(--j-quiet)}
-#main .carto-options label:not(.check,.fields *){display:flex;align-items:center;gap:8px;margin:0;color:var(--j-text);font-size:14px;white-space:nowrap}
-#main .carto-options label:not(.fields *)>:is(select,input[type=number]){margin:0;width:auto;max-width:130px}
-#main .carto-options label:not(.fields *)>input[type=number]{width:64px}
-#main .carto-options label:not(.fields *)>input[type=range]{width:90px;margin:0}
+#main #measureUnit{width:86px;margin:0}#main #measureRoute{width:auto;max-width:190px;margin:0}
+#main .map-wrap>.carto-options label:not(#bar,.check,.fields *){display:flex;align-items:center;gap:8px;margin:0;color:var(--j-text);font-size:14px;white-space:nowrap}
+#main .map-wrap>.carto-options label:not(.fields *)>:is(select,input[type=number]){margin:0;width:auto;max-width:130px}
+#main .map-wrap>.carto-options label:not(.fields *)>input[type=number]{width:64px}
+#main .map-wrap>.carto-options label:not(.fields *)>input[type=range]{width:90px;margin:0}
 .carto-options output{min-width:34px;font-variant-numeric:tabular-nums}
 .carto-options details{position:relative}
 .carto-options details[open] .fields{position:absolute;top:36px;left:0;width:240px;background:var(--j-panel);border-radius:12px;padding:12px 12px 6px;box-shadow:0 14px 50px #0007;display:block;margin:0}
@@ -2331,7 +2332,7 @@ else if(o.kind==='region'&&!o.territory){const p=cartoPath(o.points,true,o.smoot
 else if(o.symbol==='bridge'){art=`<g ${attrs} transform="translate(${o.x} ${o.y}) rotate(${o.rotation||0})"><rect x="${-o.size*.6}" y="-4" width="${o.size*1.2}" height="8" fill="${t.land}" stroke="${t.ink}" stroke-width="1.4"/><path d="M${-o.size*.6}-6H${o.size*.6}M${-o.size*.6} 6H${o.size*.6}M-3-4V4M3-4V4" fill="none" stroke="${t.ink}" stroke-width="1"/><rect x="${-o.size*.7}" y="-8" width="${o.size*1.4}" height="16" fill="transparent"/></g>`+cartoText(o,m,o.x,o.y+o.size,exporting);}
 if(art===null)return cartoObjectBase(o,m,exporting);if(o.paintStroke&&o.eraseHoles?.length){const id='erase-'+o.id;art=`<defs><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${m.width}" height="${m.height}"><rect width="${m.width}" height="${m.height}" fill="white"/>${o.eraseHoles.map(h=>`<path d="${linePath(h.points)}" fill="none" stroke="black" stroke-width="${h.width}" stroke-linecap="round"/>`).join('')}</mask></defs><g mask="url(#${id})">${art}</g>`;}if(o.motion&&o.motion!=='none'){const motion=objectMotion(o,mediaClock,m.loop.seconds);art=`<g data-animated-object="${o.id}" transform="${motion.transform}" opacity="${motion.opacity}">${art}</g>`;}return art;};
 function cartoTerrainArt(m,t,exporting){const lands=cartoLands(m),enabled=exporting||mapShow.terrain;if(!enabled)return '';let art='';if(!['world','region'].includes(m.kind))return '';for(const poly of lands){const owner=m.objects.find(o=>o.kind==='land'&&o.points===poly),attrs=owner?'data-object="'+owner.id+'"':'',path=linePath(poly,true);if(t.coast)for(const [w,opacity]of [[25,.06],[14,.13],[7,.25]])art+=`<path d="${path}" fill="none" stroke="${t.ink}" stroke-width="${w}" opacity="${opacity}" mask="url(#sea-mask-${m.id})" pointer-events="none"/>`;if(m.materialSources.land)art+=`<path d="${path}" fill="${t.land}"/>`;art+=`<path d="${path}" fill="${m.materialSources.land?'url(#material-land-'+m.id+')':t.land}" stroke="${t.ink}" stroke-width="1.4"/><path d="${path}" fill="url(#stipple-${m.id})" opacity="${cartoStyleKey(m)==='engraved'?.55:.2}" pointer-events="none"/>`;if(t.coast)art+=`<path d="${path}" fill="none" stroke="${t.land}" stroke-width="1" transform="translate(1 1)" opacity=".65" pointer-events="none"/>`;}
-art+=`<g clip-path="url(#landclip-${m.id})">`;const terrain=m.terrain,profile=cartoStyleKey(m);if(terrain){if(profile==='atlas')art+=`<image href="${cartoRelief(m)}" width="${m.width}" height="${m.height}" opacity=".7"/>`;if(profile==='atlas'||profile==='plan')art+=cartoContours(m,t);for(const range of terrain.ranges||[])art+=`<path d="${cartoPath(range)}" fill="none" stroke="${t.mountain}" stroke-width="40" opacity=".08" stroke-linecap="round"/>`;for(const [index,d]of [...(terrain.decor||[])].sort((a,b)=>a.y-b.y).entries()){if(profile==='plan'||profile==='atlas'&&d.kind==='mountain')continue;if(d.kind==='forest')art+=`<ellipse cx="${d.x}" cy="${d.y+5}" rx="${d.size*1.7}" ry="${d.size}" fill="${t.forest}" opacity=".12"/>`;art+=d.kind==='forest'?forestSVG(d.x,d.y,d.size,t.forest):mountainSVG(d.x,d.y,d.size,t.mountain);}for(const lake of terrain.lakeMarks||[])art+=`<ellipse cx="${lake.x}" cy="${lake.y}" rx="${lake.rx}" ry="${lake.ry}" fill="${t.sea}" stroke="${t.ink}" stroke-width=".6"/>`;for(const river of terrain.riverNetwork||terrain.rivers.map(points=>({points})))art+=riverArt(m,river);for(const oxbow of terrain.oxbows||[])art+=`<path d="${cartoPath(oxbow)}" fill="none" stroke="${t.sea}" stroke-width="3" stroke-linecap="round"/><path d="${cartoPath(oxbow)}" fill="none" stroke="${t.ink}" stroke-width=".5" opacity=".35"/>`;if(!exporting&&viewMapMode!=='art')art+=terrainOverlay(m,t);}return art+'</g>';}
+art+=`<g clip-path="url(#landclip-${m.id})">`;const terrain=m.terrain,profile=cartoStyleKey(m);if(terrain){if(profile==='atlas')art+=`<image href="${cartoRelief(m)}" width="${m.width}" height="${m.height}" opacity=".7"/>`;if(m.contours||profile==='atlas'||profile==='plan')art+=cartoContours(m,t);for(const range of terrain.ranges||[])art+=`<path d="${cartoPath(range)}" fill="none" stroke="${t.mountain}" stroke-width="40" opacity=".08" stroke-linecap="round"/>`;for(const [index,d]of [...(terrain.decor||[])].sort((a,b)=>a.y-b.y).entries()){if(profile==='plan'||profile==='atlas'&&d.kind==='mountain')continue;if(d.kind==='forest')art+=`<ellipse cx="${d.x}" cy="${d.y+5}" rx="${d.size*1.7}" ry="${d.size}" fill="${t.forest}" opacity=".12"/>`;art+=d.kind==='forest'?forestSVG(d.x,d.y,d.size,t.forest):mountainSVG(d.x,d.y,d.size,t.mountain);}for(const lake of terrain.lakeMarks||[])art+=`<ellipse cx="${lake.x}" cy="${lake.y}" rx="${lake.rx}" ry="${lake.ry}" fill="${t.sea}" stroke="${t.ink}" stroke-width=".6"/>`;for(const river of terrain.riverNetwork||terrain.rivers.map(points=>({points})))art+=riverArt(m,river);for(const oxbow of terrain.oxbows||[])art+=`<path d="${cartoPath(oxbow)}" fill="none" stroke="${t.sea}" stroke-width="3" stroke-linecap="round"/><path d="${cartoPath(oxbow)}" fill="none" stroke="${t.ink}" stroke-width=".5" opacity=".35"/>`;if(!exporting&&viewMapMode!=='art')art+=terrainOverlay(m,t);}return art+'</g>';}
 function cartoCompass(m,t){const x=m.width-85,y=m.height-100;return `<g transform="translate(${x} ${y})" pointer-events="none"><circle r="38" fill="${t.land}" fill-opacity=".7" stroke="${t.ink}" stroke-width=".8"/><circle r="30" fill="none" stroke="${t.ink}" stroke-width=".5"/>${Array.from({length:8},(_,i)=>`<g transform="rotate(${i*45})"><path d="M0-36L7 0H0Z" fill="${i%2?t.land:t.ink}" stroke="${t.ink}" stroke-width=".6"/><path d="M0-36L-7 0H0Z" fill="${i%2?t.ink:t.land}" stroke="${t.ink}" stroke-width=".6"/></g>`).join('')}<text y="-45" text-anchor="middle" font-size="17" fill="${t.ink}" font-family="Cinzel">N</text><text x="48" y="5" text-anchor="middle" font-size="12" fill="${t.ink}">E</text><text x="-48" y="5" text-anchor="middle" font-size="12" fill="${t.ink}">W</text></g>`;}
 mapSVG=function(m,{exporting=false,transparent=false}={}){upgradeWorld(world);const old=renderingMap;renderingMap=m;try{const t=mapTheme(m),vb=!exporting&&mapViewport?mapViewport:{x:0,y:0,w:m.width,h:m.height},profile=cartoStyleKey(m),bg=world.assets.find(a=>a.id===m.background);let svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${m.width}" height="${m.height}" viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}" role="img" aria-label="${esc(m.name)}">${cartoDefs(m,t,exporting)}`;if(!transparent)svg+=`<rect width="${m.width}" height="${m.height}" fill="${['city','building'].includes(m.kind)?t.land:t.sea}"/>`;if(profile==='stellar'){const rand=rng(m.id+'sky');for(let i=0;i<7;i++)svg+=`<ellipse cx="${rand()*m.width}" cy="${rand()*m.height}" rx="${m.width*.25}" ry="${m.height*.4}" fill="url(#sky-${m.id})" pointer-events="none"/>`;for(let i=0;i<300;i++)svg+=`<circle cx="${rand()*m.width}" cy="${rand()*m.height}" r="${.2+rand()*1.3}" fill="#d2dedd" opacity="${.15+rand()*.5}" pointer-events="none"/>`;}
 if(m.kind==='system'){const star=m.objects.find(o=>o.symbol==='star');if(star)for(const planet of m.objects.filter(o=>o.orbital)){const radius=Math.hypot(planet.x-star.x,planet.y-star.y);svg+=`<circle cx="${star.x}" cy="${star.y}" r="${radius}" fill="none" stroke="${t.ink}" opacity=".2" stroke-width=".7" pointer-events="none"/>`;}}if(bg)svg+=`<image data-map-background="${m.background}" href="${esc(assetFrame(bg,mediaClock))}" width="${m.width}" height="${m.height}" opacity="${m.backgroundOpacity??1}" preserveAspectRatio="xMidYMid meet"/>`;if(m.materialSources.water&&!transparent)svg+=`<rect width="${m.width}" height="${m.height}" fill="url(#material-water-${m.id})" pointer-events="none"/>`;svg+=cartoTerrainArt(m,t,exporting);for(const layer of ['terrain','regions','routes','symbols','labels'])if(exporting||mapShow[layer])for(const o of m.objects.filter(o=>(o.layer||'symbols')===layer)){if(o.kind==='land')continue;svg+=objectSVG(o,m,exporting);if(profile==='stellar'&&o.symbol==='star')svg+=`<circle cx="${o.x}" cy="${o.y}" r="${o.size}" fill="url(#glow-${m.id})" pointer-events="none"/>`;}
@@ -3262,7 +3263,9 @@ async function importWorldKit(raw){if(raw?.format!=='jagokit'||raw.version!==1||
 const workshopMakeBase=makeMap;makeMap=function(...args){const m=workshopMakeBase(...args),kit=world?.worldKits?.find(k=>k.id===world.defaultKitId);if(kit)applyWorldKit(m,kit,true);return m;};
 const NAME_CULTURES={common:{name:'Common / grounded',starts:['Al','Bel','Cor','Dar','El','Fen','Har','Mar','Nor','Ros','Tor','Wil'],middles:['a','e','i','o'],ends:['den','rin','ton','ric','wen','ley','lin','ra'],places:['brook','ford','haven','mere','wick','stead','ridge','vale'],meanings:['clear','steadfast','bright','river','old','gentle','stone','watch']},elven:{name:'Elven / lyrical',starts:['Ae','Ela','Ith','Lau','Nim','Syl','Tha','Yl'],middles:['ri','la','na','the','lia','we'],ends:['riel','wyn','thil','las','ion','wen','nor','elle'],places:['lora','thalas','vanya','elune','sylva','rien'],meanings:['moon','leaf','dawn','song','silver','star','dream','spring']},dwarven:{name:'Dwarven / stone',starts:['Brom','Dur','Gar','Khar','Mor','Thra','Tor','Vor'],middles:['a','o','un','ak'],ends:['din','grim','rik','dur','grom','run'],places:['khaz','hold','deep','forge','gate','delve'],meanings:['iron','hammer','hearth','oath','gold','mountain','ember','shield']},stellar:{name:'Stellar / speculative',starts:['Ax','Cy','Io','Kel','Nova','Or','Vex','Zen'],middles:['a','i','eo','u'],ends:['ra','on','is','ex','yx','en'],places:['Prime','Reach','Nexus','Spire','Station','Sector'],meanings:['orbit','signal','echo','horizon','pulse','voyage','unity','light']}};
 const NAME_KINDS={person:'Person',family:'Family / surname',city:'City / town',continent:'Continent',territory:'Territory',market:'Market',tavern:'Tavern',faction:'Faction',river:'River',mountain:'Mountain range',dungeon:'Dungeon / ruin'};
-function generateWorldNames({culture='common',kind='person',seed='names',count=12,prefix='',suffix='',starts='',ends=''}={}){const c=NAME_CULTURES[culture]||NAME_CULTURES.common,r=rng(seed+'|'+culture+'|'+kind),pick=a=>a[Math.floor(r()*a.length)],split=v=>v.split(',').map(x=>x.trim()).filter(Boolean),a=starts?split(starts):c.starts,b=ends?split(ends):c.ends,out=[],seen=new Set();if(!a.length||!b.length)throw Error('Give your rule at least one beginning and ending.');for(let tries=0;out.length<clamp(count,1,40)&&tries<500;tries++){let root=pick(a)+(r()<.45?pick(c.middles):'')+pick(b),meaning=pick(c.meanings),n=root;if(kind==='family')n=culture==='elven'?root+' of '+pick(c.starts)+pick(c.places):root+(culture==='dwarven'?' '+pick(['Stone','Ember','Iron','Deep'])+pick(['hand','beard','ward','song']):' '+pick(['Ash','Oak','River','Dawn'])+pick(['wood','field','ward','well']));else if(kind==='city')n=culture==='stellar'?root+' '+pick(c.places):root+pick(c.places);else if(kind==='continent')n=root+pick(['ia','ara','eth','os']);else if(kind==='territory')n=pick(['The March of','The Reach of','The Vale of','The Crownlands of'])+' '+root;else if(kind==='market')n=pick(['Old','Lantern','Copper','River','Moon'])+' '+pick(['Market','Exchange','Bazaar','Arcade']);else if(kind==='tavern')n='The '+pick(['Silver','Sleeping','Wayward','Copper','Laughing'])+' '+pick(['Fox','Lantern','Stag','Wren','Dragon']);else if(kind==='faction')n='The '+pick(['Order','Circle','League','Covenant','Fellowship'])+' of '+root;else if(kind==='river')n=root+' '+pick(['Run','River','Water','Brook']);else if(kind==='mountain')n=pick(['The','High','Old'])+' '+root+' '+pick(['Peaks','Range','Mountains']);else if(kind==='dungeon')n=pick(['The Vault of','The Fallen Halls of','The Lost Sanctum of'])+' '+root;n=(prefix+n+suffix).slice(0,150);if(!seen.has(n)){seen.add(n);out.push({name:n,meaning,kind,culture});}}return out;}
+// Set by name-sounds.js: whole invented words, or null to join a beginning and an ending.
+let nameRoots=()=>null;
+function generateWorldNames({samples='',culture='common',kind='person',seed='names',count=12,prefix='',suffix='',starts='',ends=''}={}){const c=NAME_CULTURES[culture]||NAME_CULTURES.common,r=rng(seed+'|'+culture+'|'+kind),pick=a=>a[Math.floor(r()*a.length)],split=v=>v.split(',').map(x=>x.trim()).filter(Boolean),a=starts?split(starts):c.starts,b=ends?split(ends):c.ends,out=[],seen=new Set(),roots=nameRoots({culture,seed,kind,samples});if(!a.length||!b.length)throw Error('Give your rule at least one beginning and ending.');for(let tries=0;out.length<clamp(count,1,40)&&tries<500;tries++){let root=roots?pick(roots):pick(a)+(r()<.45?pick(c.middles):'')+pick(b),meaning=pick(c.meanings),n=root;if(kind==='family')n=culture==='elven'?root+' of '+pick(c.starts)+pick(c.places):root+(culture==='dwarven'?' '+pick(['Stone','Ember','Iron','Deep'])+pick(['hand','beard','ward','song']):' '+pick(['Ash','Oak','River','Dawn'])+pick(['wood','field','ward','well']));else if(kind==='city')n=culture==='stellar'?root+' '+pick(c.places):root+pick(c.places);else if(kind==='continent')n=root+pick(['ia','ara','eth','os']);else if(kind==='territory')n=pick(['The March of','The Reach of','The Vale of','The Crownlands of'])+' '+root;else if(kind==='market')n=pick(['Old','Lantern','Copper','River','Moon'])+' '+pick(['Market','Exchange','Bazaar','Arcade']);else if(kind==='tavern')n='The '+pick(['Silver','Sleeping','Wayward','Copper','Laughing'])+' '+pick(['Fox','Lantern','Stag','Wren','Dragon']);else if(kind==='faction')n='The '+pick(['Order','Circle','League','Covenant','Fellowship'])+' of '+root;else if(kind==='river')n=root+' '+pick(['Run','River','Water','Brook']);else if(kind==='mountain')n=pick(['The','High','Old'])+' '+root+' '+pick(['Peaks','Range','Mountains']);else if(kind==='dungeon')n=pick(['The Vault of','The Fallen Halls of','The Lost Sanctum of'])+' '+root;n=(prefix+n+suffix).slice(0,150);if(!seen.has(n)){seen.add(n);out.push({name:n,meaning,kind,culture});}}return out;}
 let workshopNames=[],workshopNameSettings={culture:'common',kind:'person',seed:'firstlight',count:12};
 function openNameWorkshop(){upgradeWorld(world);const s=workshopNameSettings;modal('Names & naming cultures',`<p>Give people and places a shared sound, or make a custom rule. Meanings are creative prompts, not translations from a real language.</p><div class="fields">${field('Naming culture',`<select id="workshopNameCulture">${Object.entries(NAME_CULTURES).map(([k,c])=>`<option value="${k}" ${s.culture===k?'selected':''}>${c.name}</option>`).join('')}</select>`)}${field('Name for',`<select id="workshopNameKind">${Object.entries(NAME_KINDS).map(([k,n])=>`<option value="${k}" ${s.kind===k?'selected':''}>${n}</option>`).join('')}</select>`)}${field('Seed',`<input id="workshopNameSeed" value="${esc(s.seed)}">`)}${field('How many','<input id="workshopNameCount" type="number" min="1" max="40" value="12">')}</div><details><summary>Your own naming rules</summary><div class="fields">${field('Beginnings, comma separated','<input id="workshopNameStarts" placeholder="Ela, Ith, Syl">')}${field('Endings, comma separated','<input id="workshopNameEnds" placeholder="riel, wyn, thil">')}${field('Prefix','<input id="workshopNamePrefix">')}${field('Suffix','<input id="workshopNameSuffix">')}</div>${btn('Save culture rule','workshop-name-rule-save')}${field('Saved rules',`<select id="workshopNameRule"><option value="">Choose…</option>${Object.keys(world.nameRules).map(k=>`<option>${esc(k)}</option>`).join('')}</select>`)}</details>${btn('Generate names','workshop-names-generate','','accent')}<div id="workshopNames"></div><details><summary>Favourites · ${world.nameFavourites.length}</summary>${world.nameFavourites.map(n=>`<p>${esc(n.name)} <small>${esc(NAME_KINDS[n.kind]||n.kind)}</small></p>`).join('')}</details>`,btn('Done','close-dialog'));}
 function renderWorkshopNames(){const entryOptions=world.entries.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('');$('#workshopNames').innerHTML=field('Apply to entry',`<select id="workshopNameEntry"><option value="">Choose an entry…</option>${entryOptions}</select>`)+workshopNames.map((n,i)=>`<div class="mini-card row"><strong>${esc(n.name)}</strong><small>Prompt: ${esc(n.meaning)}</small>${btn('Favourite','workshop-name-star',`data-index="${i}"`)}${btn('Name entry','workshop-name-entry',`data-index="${i}"`)}${btn('Name map','workshop-name-map',`data-index="${i}"`)}${btn('Name selected artwork','workshop-name-object',`data-index="${i}"`)}</div>`).join('');}
@@ -3275,9 +3278,9 @@ async function saveEmblem(e,entryId=''){validateEmblemDesign(e);const old=world.
 const workshopAssetsBase=renderAssets;renderAssets=function(){return workshopAssetsBase()+`<section class="card"><h2>World kit workshop</h2><p>Reusable map styles and artwork, naming cultures, and the banners your people carry.</p><div class="actions">${btn('World kits','workshop-kits')}${btn('Names & cultures','workshop-names')}${btn('Flags & emblems','workshop-emblems')}${btn('Sound desk','workshop-sound')}</div></section>`;};
 const workshopEntriesBase=renderEntries;renderEntries=function(){return workshopEntriesBase()+`<div class="actions">${btn('Names & cultures','workshop-names')}${btn('Flags & emblems','workshop-emblems')}${btn('Guided entry','workshop-guide')}</div>`;};
 const workshopKitValidateBase=validateProject;validateProject=function(w){workshopKitValidateBase(w);upgradeWorld(w);if(!Array.isArray(w.worldKits)||w.worldKits.length>50||!Array.isArray(w.emblems)||w.emblems.length>100||!Array.isArray(w.nameFavourites)||w.nameFavourites.length>500)throw Error('World workshop collections are too large.');for(const k of w.worldKits){if(typeof k.id!=='string'||typeof k.name!=='string'||k.name.length>300||!MAP_PACKS[k.mapStyle]||!CARTO_STYLES[k.cartographyStyle])throw Error('Invalid world kit.');for(const field of ['customSources','materialSources','kitSources'])if(!k[field]||Array.isArray(k[field])||typeof k[field]!=='object'||Object.values(k[field]).some(id=>!w.assets.some(a=>a.id===id)))throw Error('Missing world kit artwork.');}return w;};
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action;if(!a.startsWith('workshop-'))return;try{if(a==='workshop-kits')openWorldKit();if(a==='workshop-names')openNameWorkshop();if(a==='workshop-emblems')openEmblemWorkshop();if(a==='workshop-sound'){livingRoomTab='sound';navigate('storyroom');}if(a==='workshop-kit-capture')ask('Name this world kit',name=>{if(name){mutate(()=>world.worldKits.push(captureWorldKit(currentMap(),name)));openWorldKit();}},'My world style');const kit=world.worldKits?.find(k=>k.id===b.dataset.id);if(a==='workshop-kit-apply'||a==='workshop-kit-replace'){mutate(()=>applyWorldKit(currentMap(),kit,a.endsWith('replace')));$('#dialog').close();toast('World kit applied to this map.');}if(a==='workshop-kit-default'){mutate(()=>world.defaultKitId=kit.id);openWorldKit();}if(a==='workshop-kit-rename')ask('Rename kit',name=>{if(name){mutate(()=>kit.name=name);openWorldKit();}},kit.name);if(a==='workshop-kit-delete'){mutate(()=>{world.worldKits=world.worldKits.filter(k=>k.id!==kit.id);if(world.defaultKitId===kit.id)world.defaultKitId='';});openWorldKit();}if(a==='workshop-kit-export')download(kit.name+'.jagokit',JSON.stringify(kitPackage(kit)),'application/json');if(a==='workshop-names-generate'){workshopNameSettings={culture:$('#workshopNameCulture').value,kind:$('#workshopNameKind').value,seed:$('#workshopNameSeed').value.slice(0,100),count:+$('#workshopNameCount').value,starts:$('#workshopNameStarts').value,ends:$('#workshopNameEnds').value,prefix:$('#workshopNamePrefix').value,suffix:$('#workshopNameSuffix').value};workshopNames=generateWorldNames(workshopNameSettings);renderWorkshopNames();}const n=workshopNames[+b.dataset.index];if(a==='workshop-name-star'&&n)mutate(()=>{if(world.nameFavourites.length<500&&!world.nameFavourites.some(f=>f.name===n.name))world.nameFavourites.push(n);});if(a==='workshop-name-entry'&&n){const id=$('#workshopNameEntry').value;if(!id)throw Error('Choose an entry first.');mutate(()=>renameWorldEntry(entry(id),n.name));$('#dialog').close();}if(a==='workshop-name-map'&&n){mutate(()=>currentMap().name=n.name);$('#dialog').close();}if(a==='workshop-name-object'&&n){const o=currentMap()?.objects.find(o=>o.id===mapSelection);if(!o)throw Error('Select artwork before opening Names.');mutate(()=>{o.label=n.name;o.displayName=n.name;});$('#dialog').close();}if(a==='workshop-name-rule-save')ask('Name this naming rule',name=>{if(name){if(name.length>100||['__proto__','constructor','prototype'].includes(name))throw Error('Choose a naming-rule title under 100 characters.');if(!Object.hasOwn(world.nameRules,name)&&Object.keys(world.nameRules).length>=100)throw Error('Your naming-rule collection is full.');const values={};for(const key of ['Culture','Kind','Starts','Ends','Prefix','Suffix'])values[key]=$('#workshopName'+key).value;mutate(()=>world.nameRules[name]=values);toast('Naming rule saved.');}},'My naming culture');if(a==='workshop-emblem-edit'){const saved=world.emblems.find(x=>x.id===b.dataset.id);if(saved){workshopEditingEmblem=saved.id;for(const key of ['name','shape','division','charge','base','second','ink','scale','border'])$('#workshopEmblem'+key[0].toUpperCase()+key.slice(1)).value=saved[key];$('#workshopEmblemPreview').innerHTML=emblemSVG(saved);}}if(a.startsWith('workshop-emblem-')&&!a.endsWith('edit')){const emblem=readEmblemForm();if(a.endsWith('save')){const id=$('#workshopEmblemEntry').value;await saveEmblem(emblem,id);$('#dialog').close();toast('Emblem and editable design saved.');}if(a.endsWith('svg'))download(emblem.name+'.svg',emblemSVG(emblem),'image/svg+xml');if(a.endsWith('png')){const data=await workshopSVGPNG(emblemSVG(emblem),1200,1200);download(emblem.name+'.png',data);}}}catch(error){toast(error.message);console.error(error);}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action;if(!a.startsWith('workshop-'))return;try{if(a==='workshop-kits')openWorldKit();if(a==='workshop-names')openNameWorkshop();if(a==='workshop-emblems')openEmblemWorkshop();if(a==='workshop-sound'){livingRoomTab='sound';navigate('storyroom');}if(a==='workshop-kit-capture')ask('Name this world kit',name=>{if(name){mutate(()=>world.worldKits.push(captureWorldKit(currentMap(),name)));openWorldKit();}},'My world style');const kit=world.worldKits?.find(k=>k.id===b.dataset.id);if(a==='workshop-kit-apply'||a==='workshop-kit-replace'){mutate(()=>applyWorldKit(currentMap(),kit,a.endsWith('replace')));$('#dialog').close();toast('World kit applied to this map.');}if(a==='workshop-kit-default'){mutate(()=>world.defaultKitId=kit.id);openWorldKit();}if(a==='workshop-kit-rename')ask('Rename kit',name=>{if(name){mutate(()=>kit.name=name);openWorldKit();}},kit.name);if(a==='workshop-kit-delete'){mutate(()=>{world.worldKits=world.worldKits.filter(k=>k.id!==kit.id);if(world.defaultKitId===kit.id)world.defaultKitId='';});openWorldKit();}if(a==='workshop-kit-export')download(kit.name+'.jagokit',JSON.stringify(kitPackage(kit)),'application/json');if(a==='workshop-names-generate'){workshopNameSettings={culture:$('#workshopNameCulture').value,kind:$('#workshopNameKind').value,seed:$('#workshopNameSeed').value.slice(0,100),count:+$('#workshopNameCount').value,starts:$('#workshopNameStarts').value,ends:$('#workshopNameEnds').value,prefix:$('#workshopNamePrefix').value,suffix:$('#workshopNameSuffix').value,samples:$('#workshopNameSamples')?.value||''};workshopNames=generateWorldNames(workshopNameSettings);renderWorkshopNames();}const n=workshopNames[+b.dataset.index];if(a==='workshop-name-star'&&n)mutate(()=>{if(world.nameFavourites.length<500&&!world.nameFavourites.some(f=>f.name===n.name))world.nameFavourites.push(n);});if(a==='workshop-name-entry'&&n){const id=$('#workshopNameEntry').value;if(!id)throw Error('Choose an entry first.');mutate(()=>renameWorldEntry(entry(id),n.name));$('#dialog').close();}if(a==='workshop-name-map'&&n){mutate(()=>currentMap().name=n.name);$('#dialog').close();}if(a==='workshop-name-object'&&n){const o=currentMap()?.objects.find(o=>o.id===mapSelection);if(!o)throw Error('Select artwork before opening Names.');mutate(()=>{o.label=n.name;o.displayName=n.name;});$('#dialog').close();}if(a==='workshop-name-rule-save')ask('Name this naming rule',name=>{if(name){if(name.length>100||['__proto__','constructor','prototype'].includes(name))throw Error('Choose a naming-rule title under 100 characters.');if(!Object.hasOwn(world.nameRules,name)&&Object.keys(world.nameRules).length>=100)throw Error('Your naming-rule collection is full.');const values={};for(const key of ['Culture','Kind','Starts','Ends','Prefix','Suffix','Samples'])values[key]=$('#workshopName'+key)?.value||'';mutate(()=>world.nameRules[name]=values);toast('Naming rule saved.');}},'My naming culture');if(a==='workshop-emblem-edit'){const saved=world.emblems.find(x=>x.id===b.dataset.id);if(saved){workshopEditingEmblem=saved.id;for(const key of ['name','shape','division','charge','base','second','ink','scale','border'])$('#workshopEmblem'+key[0].toUpperCase()+key.slice(1)).value=saved[key];$('#workshopEmblemPreview').innerHTML=emblemSVG(saved);}}if(a.startsWith('workshop-emblem-')&&!a.endsWith('edit')){const emblem=readEmblemForm();if(a.endsWith('save')){const id=$('#workshopEmblemEntry').value;await saveEmblem(emblem,id);$('#dialog').close();toast('Emblem and editable design saved.');}if(a.endsWith('svg'))download(emblem.name+'.svg',emblemSVG(emblem),'image/svg+xml');if(a.endsWith('png')){const data=await workshopSVGPNG(emblemSVG(emblem),1200,1200);download(emblem.name+'.png',data);}}}catch(error){toast(error.message);console.error(error);}});
 document.addEventListener('input',e=>{if(e.target.id.startsWith('workshopEmblem')&&$('#workshopEmblemPreview'))$('#workshopEmblemPreview').innerHTML=emblemSVG(readEmblemForm());});
-document.addEventListener('change',async e=>{try{if(e.target.id==='workshopKitImport'&&e.target.files[0]){await importWorldKit(JSON.parse(await e.target.files[0].text()));openWorldKit();}if(e.target.id==='workshopNameRule'){const r=world.nameRules[e.target.value];if(r)for(const[k,v]of Object.entries(r))$('#workshopName'+k).value=v;}}catch(error){toast(error.message);}});
+document.addEventListener('change',async e=>{try{if(e.target.id==='workshopKitImport'&&e.target.files[0]){await importWorldKit(JSON.parse(await e.target.files[0].text()));openWorldKit();}if(e.target.id==='workshopNameRule'){const r=world.nameRules[e.target.value];if(r)for(const[k,v]of Object.entries({Samples:'',...r}))if($('#workshopName'+k))$('#workshopName'+k).value=v;}}catch(error){toast(error.message);}});
 Object.assign(window.JagoWorld,{applyCoordinatedStyle,captureWorldKit,applyWorldKit,generateWorldNames,emblemSVG,saveEmblem,openWorldKit,openNameWorkshop,openEmblemWorkshop,importWorldKit});
 
 /* SPDX-License-Identifier: MIT · Original Jago interior planning */
@@ -4298,7 +4301,7 @@ Object.assign(window.JagoWorld,{studioAssetGrid,renderAssets});
 const completeNameWorkshopBase=openNameWorkshop;openNameWorkshop=function(){completeNameWorkshopBase();$('#dialogBody').insertAdjacentHTML('beforeend',`<details class="card"><summary>Manage saved cultures & favourites</summary><h3>Culture rules</h3>${Object.keys(world.nameRules).map(name=>`<div class="row"><strong>${esc(name)}</strong>${btn('Edit','studio-culture-edit',`data-name="${esc(name)}"`)}${btn('Remove','studio-culture-remove',`data-name="${esc(name)}"`)}</div>`).join('')||'<p>No custom rules yet. Save one from Your own naming rules above.</p>'}<h3>Favourite names</h3>${world.nameFavourites.map((n,i)=>`<div class="row"><strong>${esc(n.name)}</strong><small>${esc(NAME_KINDS[n.kind]||n.kind)}</small>${btn('Use name…','studio-favourite-use',`data-index="${i}"`)}${btn('Remove','studio-favourite-remove',`data-index="${i}"`)}</div>`).join('')||'<p>Favourite a generated name to keep it here.</p>'}</details>`);};
 function studioCultureDialog(name){const rule=world.nameRules[name];if(!rule)return;modal('Edit naming culture',`${field('Name',`<input id="studioCultureName" value="${esc(name)}" maxlength="100">`)}<div class="fields">${['Culture','Kind','Starts','Ends','Prefix','Suffix'].map(key=>field(key==='Culture'?'Base culture':key==='Kind'?'Name for':key==='Starts'?'Beginnings · comma separated':key==='Ends'?'Endings · comma separated':key,key==='Culture'?`<select id="studioCulture${key}">${Object.entries(NAME_CULTURES).map(([id,c])=>`<option value="${id}" ${rule[key]===id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`:key==='Kind'?`<select id="studioCulture${key}">${Object.entries(NAME_KINDS).map(([id,n])=>`<option value="${id}" ${rule[key]===id?'selected':''}>${esc(n)}</option>`).join('')}</select>`:`<input id="studioCulture${key}" value="${esc(rule[key]||'')}" maxlength="2000">`)).join('')}</div><p>Rules affect future names. Existing entries and favourites keep their names.</p>`,btn('Save culture','studio-culture-save',`data-name="${esc(name)}"`,'accent'));}
 const isolatedEmblemSVGBase=emblemSVG;emblemSVG=function(e){const clip='herald-'+Math.floor(rng(JSON.stringify([e.shape]))()*1e9);return isolatedEmblemSVGBase(e).replaceAll('id="herald"',`id="${clip}"`).replaceAll('url(#herald)',`url(#${clip})`);};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-action]'),a=b?.dataset.action;try{if(a==='studio-culture-edit')studioCultureDialog(b.dataset.name);if(a==='studio-culture-save'){const old=b.dataset.name,name=requireName($('#studioCultureName').value);if(name.length>100||['__proto__','constructor','prototype'].includes(name))throw Error('Choose a culture title under 100 characters.');if(name!==old&&Object.hasOwn(world.nameRules,name))throw Error('A culture already uses that name.');const rule=Object.fromEntries(['Culture','Kind','Starts','Ends','Prefix','Suffix'].map(key=>[key,$('#studioCulture'+key).value]));mutate(()=>{delete world.nameRules[old];world.nameRules[name]=rule;});openNameWorkshop();}if(a==='studio-culture-remove'){const name=b.dataset.name;confirmDelete('Remove naming culture '+name+'?',()=>delete world.nameRules[name]);}if(a==='studio-favourite-remove'){const i=+b.dataset.index;mutate(()=>world.nameFavourites.splice(i,1));openNameWorkshop();}if(a==='studio-favourite-use'){const n=world.nameFavourites[+b.dataset.index];workshopNames=[clone(n)];renderWorkshopNames();$('#workshopNames').scrollIntoView({block:'center'});}}catch(err){toast(err.message);}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-action]'),a=b?.dataset.action;try{if(a==='studio-culture-edit')studioCultureDialog(b.dataset.name);if(a==='studio-culture-save'){const old=b.dataset.name,name=requireName($('#studioCultureName').value);if(name.length>100||['__proto__','constructor','prototype'].includes(name))throw Error('Choose a culture title under 100 characters.');if(name!==old&&Object.hasOwn(world.nameRules,name))throw Error('A culture already uses that name.');const rule=Object.assign({},world.nameRules[old],Object.fromEntries(['Culture','Kind','Starts','Ends','Prefix','Suffix'].map(key=>[key,$('#studioCulture'+key).value])));mutate(()=>{delete world.nameRules[old];world.nameRules[name]=rule;});openNameWorkshop();}if(a==='studio-culture-remove'){const name=b.dataset.name;confirmDelete('Remove naming culture '+name+'?',()=>delete world.nameRules[name]);}if(a==='studio-favourite-remove'){const i=+b.dataset.index;mutate(()=>world.nameFavourites.splice(i,1));openNameWorkshop();}if(a==='studio-favourite-use'){const n=world.nameFavourites[+b.dataset.index];workshopNames=[clone(n)];renderWorkshopNames();$('#workshopNames').scrollIntoView({block:'center'});}}catch(err){toast(err.message);}});
 // Only promote family relationships already present in the example lore.
 const completeAsterExampleBase=makeExampleWorld;makeExampleWorld=function(){const w=completeAsterExampleBase();upgradeWorld(w);for(const r of w.relations.filter(r=>r.kind==='parent'))if(!w.familyLinks.some(f=>f.from===r.from&&f.to===r.to&&f.role==='parent'))w.familyLinks.push({id:uid(),from:r.from,to:r.to,role:'parent',since:r.since??null,until:r.until??null,notes:r.label});const guide=w.documents.find(d=>/Start Here/.test(d.name));if(guide)guide.body+='\n\n## Studio workflows\nWorld kit is the home for visual kits, names, emblems and sound. Assets browses the built-in families alongside imported artwork. Family & succession includes Hana and Akio’s established parent relationship. Save a selected map group as an assembly from Layers & selection, or export a personal preset to reuse it in another world. Story room’s focus mode keeps the scene and its references nearby. The Save & share dialog separates editable backups from designed presentations.';return w;};
 const completeSpaceExampleBase=makeSpaceExampleWorld;
@@ -4786,6 +4789,278 @@ makeExampleWorld=function(){
 Object.assign(window.JagoWorld,{makeExampleWorld});
 }
 
+/* SPDX-License-Identifier: MIT · Contour lines, height colours and height numbers for any map with terrain */
+'use strict';
+// m.contours is absent until someone changes it, so earlier maps keep the lines their style always drew.
+const HEIGHT_UNITS=['m','ft'];let heightOpen=false;
+function heightSettings(m){const auto=['atlas','plan'].includes(cartoStyleKey(m));return {lines:auto,count:5,weight:35,every:0,numbers:false,tint:0,peak:1200,unit:'m',...(m.contours||{})};}
+const heightCache=new WeakMap();
+// Joins the crossings of one level into whole lines, so they can curve and carry a number.
+function heightLines(g,level){
+ const near=new Map(),pos=new Map(),add=(a,b)=>{if(!near.has(a))near.set(a,[]);near.get(a).push(b);},{cols,rows,height,land}=g;
+ for(let y=0;y<rows-1;y++)for(let x=0;x<cols-1;x++){
+  const at=[y*cols+x,y*cols+x+1,(y+1)*cols+x+1,(y+1)*cols+x];if(!at.some(i=>land[i]))continue;
+  const spot=[[x+.5,y+.5],[x+1.5,y+.5],[x+1.5,y+1.5],[x+.5,y+1.5]],hits=[];
+  for(let j=0;j<4;j++){const i=at[j],k=at[(j+1)%4],a=height[i],b=height[k];if((a>=level)===(b>=level))continue;const r=(level-a)/(b-a),p=spot[j],q=spot[(j+1)%4],key=Math.min(i,k)+':'+Math.max(i,k);pos.set(key,[p[0]+(q[0]-p[0])*r,p[1]+(q[1]-p[1])*r]);hits.push(key);}
+  for(let j=1;j<hits.length;j+=2){add(hits[j-1],hits[j]);add(hits[j],hits[j-1]);}
+ }
+ const out=[],left=new Map([...near].map(([k,v])=>[k,[...v]]));
+ const walk=start=>{const line=[start];let at=start;for(;;){const next=left.get(at)[0];if(next===undefined)return line;left.get(at).shift();const back=left.get(next);back.splice(back.indexOf(at),1);line.push(next);at=next;}};
+ for(const [k,v]of near)if(v.length===1&&left.get(k).length)out.push(walk(k));
+ for(const k of near.keys())while(left.get(k).length)out.push(walk(k));
+ return out.map(line=>({closed:line.length>3&&line[0]===line.at(-1),points:line.map(k=>pos.get(k))})).filter(l=>l.points.length>3);
+}
+function heightLevels(m,s){
+ const g=m.terrain.grid,key=[s.count,m.width,m.height].join();let hit=heightCache.get(g);if(hit?.height===g.height&&hit.key===key)return hit.levels;
+ const sx=m.width/g.cols,sy=m.height/g.rows,levels=[];
+ for(let i=1;i<s.count;i++)levels.push({i,lines:heightLines(g,i/s.count).map(l=>{const p=l.points.map(([x,y])=>[x*sx,y*sy]);return {closed:l.closed,points:sampleCurve(l.closed?p.slice(0,-1):p,l.closed)};})});
+ heightCache.set(g,{height:g.height,key,levels});return levels;
+}
+function heightTint(m,s,t){
+ const g=m.terrain.grid,scale=Math.max(2,Math.min(6,Math.ceil(420/g.cols))),w=g.cols*scale,h=g.rows*scale,canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+ const ctx=canvas.getContext('2d'),image=ctx.createImageData(w,h),hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),low=/^#[0-9a-f]{6}$/i.test(t.land)?t.land:'#dce0ae',stops=[low,'#a9b97c','#cdb77f','#a5805d','#8b7468','#f4f2ec'].map(hex),at=(x,y)=>g.height[clamp(y,0,g.rows-1)*g.cols+clamp(x,0,g.cols-1)];
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const u=(x+.5)/scale-.5,v=(y+.5)/scale-.5,a=Math.floor(u),b=Math.floor(v),p=u-a,q=v-b,z=(at(a,b)*(1-p)+at(a+1,b)*p)*(1-q)+(at(a,b+1)*(1-p)+at(a+1,b+1)*p)*q;
+  const step=clamp(Math.floor(z*s.count)/(s.count-1),0,1)*(stops.length-1),k=Math.min(stops.length-2,Math.floor(step)),f=step-k,i=(y*w+x)*4;
+  for(let c=0;c<3;c++)image.data[i+c]=Math.round(stops[k][c]*(1-f)+stops[k+1][c]*f);image.data[i+3]=255;
+ }
+ ctx.putImageData(image,0,0);return canvas.toDataURL();
+}
+const heightTints=new WeakMap();
+const heightContoursBase=cartoContours;cartoContours=function(m,t){
+ if(!m.contours)return heightContoursBase(m,t);
+ const g=m.terrain?.grid,s=heightSettings(m);if(!g)return '';let art='';
+ if(s.tint){const key=[s.count,t.land].join();let hit=heightTints.get(g);if(hit?.height!==g.height||hit.key!==key){hit={height:g.height,key,src:heightTint(m,s,t)};heightTints.set(g,hit);}art+=`<image href="${hit.src}" width="${m.width}" height="${m.height}" preserveAspectRatio="none" opacity="${s.tint/100}"/>`;}
+ if(!s.lines)return art;
+ const strong=s.weight/100,size=Math.min(m.width,m.height)/1000,numbers=[];
+ for(const {i,lines}of heightLevels(m,s)){
+  const bold=s.every&&i%s.every===0;
+  art+=`<path data-height="${i}" d="${lines.map(l=>linePath(l.points,l.closed)).join('')}" fill="none" stroke="${t.ink}" stroke-width="${((bold?1.5:.7)*(.6+strong)*Math.max(.7,size)).toFixed(2)}" stroke-linejoin="round" opacity="${clamp(bold?.25+strong*.75:.1+strong*.65,0,1).toFixed(2)}"/>`;
+  if(!s.numbers||s.every&&!bold)continue;
+  for(const l of [...lines].sort((a,b)=>b.points.length-a.points.length).slice(0,2)){
+   if(l.points.length<24)continue;
+   for(const part of [.5,.25,.75]){
+    const n=Math.floor(l.points.length*part),p=l.points[n],a=l.points[Math.max(0,n-4)],b=l.points[Math.min(l.points.length-1,n+4)];
+    if(numbers.some(q=>Math.hypot(q.p[0]-p[0],q.p[1]-p[1])<46*size+20)||!onLand(m,p))continue;
+    let turn=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;if(turn>90)turn-=180;if(turn<-90)turn+=180;
+    numbers.push({p,turn,value:Math.round(i/s.count*s.peak)});break;
+   }
+  }
+ }
+ const font=Math.max(9,11*size);
+ return art+numbers.map(n=>`<text x="${n.p[0].toFixed(1)}" y="${n.p[1].toFixed(1)}" transform="rotate(${n.turn.toFixed(1)} ${n.p[0].toFixed(1)} ${n.p[1].toFixed(1)})" dy=".35em" text-anchor="middle" font-family="Rajdhani, sans-serif" font-weight="600" font-size="${font.toFixed(1)}" fill="${t.ink}" stroke="${t.land}" stroke-width="${(font*.3).toFixed(1)}" stroke-linejoin="round" paint-order="stroke">${n.value}</text>`).join('');
+};
+const heightEnhanceBase=enhanceMapView;enhanceMapView=function(){
+ heightEnhanceBase();const m=currentMap(),host=$('#mapInspector');if(!m?.terrain?.grid||!host||mapInteractionMode!=='edit'||mapInspectorTab!=='style')return;
+ const s=heightSettings(m),step=s.peak/s.count,box=document.createElement('details');box.id='heightDesk';box.open=!!m.contours||heightOpen;box.ontoggle=()=>{heightOpen=box.open;};box.className='carto-detail';
+ box.innerHTML=`<summary>Height & contour lines</summary><label class="check"><input id="heightLines" type="checkbox" ${s.lines?'checked':''}>Contour lines</label>${field('Steps',`<input id="heightCount" type="range" min="3" max="30" step="1" value="${s.count}">`)}${field('Strength',`<input id="heightWeight" type="range" min="5" max="100" step="1" value="${s.weight}">`)}${field('Heavier line',`<select id="heightEvery"><option value="0">None</option><option value="2">Every 2nd</option><option value="4">Every 4th</option><option value="5">Every 5th</option></select>`)}<label class="check"><input id="heightNumbers" type="checkbox" ${s.numbers?'checked':''}>Height numbers</label>${field('Colour by height',`<input id="heightTint" type="range" min="0" max="100" step="1" value="${s.tint}">`)}${field('Highest point',`<input id="heightPeak" type="number" min="10" max="100000" value="${s.peak}">`)}${field('Unit',`<select id="heightUnit">${options(HEIGHT_UNITS,s.unit)}</select>`)}<p class="map-tip">One step is ${step>=10?Math.round(step):step.toFixed(1)} ${s.unit}.</p>${m.contours?btn('Use the style’s own lines','height-reset'):''}`;
+ const style=host.querySelector('.workshop-style');if(style)style.after(box);else host.append(box);box.querySelector('#heightEvery').value=String(s.every);
+};
+const HEIGHT_KEYS={heightLines:'lines',heightCount:'count',heightWeight:'weight',heightEvery:'every',heightNumbers:'numbers',heightTint:'tint',heightPeak:'peak',heightUnit:'unit'};
+document.addEventListener('change',e=>{const key=HEIGHT_KEYS[e.target.id];if(!key)return;const t=e.target,value=t.type==='checkbox'?t.checked:key==='unit'?t.value:key==='peak'?clamp(Math.round(+t.value||1200),10,100000):+t.value;mutate(()=>{const m=currentMap();m.contours={...heightSettings(m),[key]:value};});});
+document.addEventListener('click',e=>{if(e.target.closest('[data-action="height-reset"]'))mutate(()=>{delete currentMap().contours;});});
+const heightValidateBase=validateProject;validateProject=function(w){
+ heightValidateBase(w);
+ for(const m of w.maps||[]){
+  const s=m.contours;if(s===undefined)continue;if(!s||typeof s!=='object'||Array.isArray(s))throw Error('Invalid height settings.');
+  for(const [k,a,b]of [['count',3,30],['weight',0,100],['every',0,10],['tint',0,100],['peak',10,100000]])if(typeof s[k]!=='number'||!Number.isFinite(s[k])||s[k]<a||s[k]>b)throw Error('Invalid height settings.');
+  if(!Number.isInteger(s.count)||!Number.isInteger(s.every)||!HEIGHT_UNITS.includes(s.unit))throw Error('Invalid height settings.');
+  m.contours={lines:!!s.lines,count:s.count,weight:s.weight,every:s.every,numbers:!!s.numbers,tint:s.tint,peak:s.peak,unit:s.unit};
+ }
+ return w;
+};
+Object.assign(window.JagoWorld,{heightLines,heightSettings,validateProject,enhanceMapView});
+
+/* SPDX-License-Identifier: MIT · Measure across a map, find a way over its land or water, and time the journey */
+'use strict';
+CARTO_TOOLS.push(['measure','Measure','D','M3 16L16 3l5 5L8 21ZM7 12l2 2M10 9l3 3M13 6l2 2']);
+// Miles in a day of travel over open ground.
+const MEASURE_WAYS={walk:['On foot',20],ride:['On horseback',35],cart:['Cart or wagon',15],ship:['Sailing ship',90],car:['Car',350],train:['Train',700]};
+const MEASURE_UNITS={feet:1/5280,ft:1/5280,yards:1/1760,miles:1,mile:1,mi:1,leagues:3,league:3,m:1/1609.344,metres:1/1609.344,meters:1/1609.344,km:1/1.609344,kilometres:1/1.609344,kilometers:1/1.609344};
+let measuring={map:'',points:[],way:'walk',find:false,path:[],note:''};
+const measureScale=m=>m.gridSettings.unitsPerCell/m.gridSettings.size;
+const pathLength=points=>points.slice(1).reduce((n,p,i)=>n+Math.hypot(p[0]-points[i][0],p[1]-points[i][1]),0);
+// How much slower each part of the map is than open, level ground. Infinity cannot be crossed.
+function measureGround(m,way){
+ const g=m.grid||m.terrain?.grid;if(!g?.land)return null;
+ const n=g.land.length,cost=new Float32Array(n).fill(1),cw=m.width/g.cols,ch=m.height/g.rows,cell=p=>clamp(Math.floor(p[1]/ch),0,g.rows-1)*g.cols+clamp(Math.floor(p[0]/cw),0,g.cols-1);
+ const along=(points,fn)=>{for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],k=Math.max(1,Math.ceil(Math.hypot((b[0]-a[0])/cw,(b[1]-a[1])/ch)*2));for(let j=0;j<=k;j++)fn(cell([a[0]+(b[0]-a[0])*j/k,a[1]+(b[1]-a[1])*j/k]));}};
+ const rivers=[...(m.terrain?.riverNetwork||[]),...m.objects.filter(o=>o.kind==='river')].filter(r=>r.points?.length>1);
+ if(way==='ship'){for(let i=0;i<n;i++)cost[i]=g.land[i]?Infinity:1;for(const r of rivers)if((r.width||r.stroke||0)>=4)along(r.points,i=>{cost[i]=Math.min(cost[i],1.4);});return {g,cost,cell,cw,ch};}
+ const slope=way==='cart'||way==='car'?26:14;
+ for(let i=0;i<n;i++){if(!g.land[i]){cost[i]=Infinity;continue;}const h=g.height[i],right=i%g.cols<g.cols-1?g.height[i+1]:h,below=g.height[i+g.cols]??h;cost[i]=1+Math.hypot(right-h,below-h)*slope+Math.max(0,h-.6)*3;}
+ for(const d of [...(m.terrain?.decor||[]),...m.objects]){const kind=['forest','mountain'].find(k=>k===d.kind||k===d.symbol);if(kind)cost[cell([d.x,d.y])]*=kind==='mountain'?1.5:1.25;}
+ const wet=new Set();for(const r of rivers)along(r.points,i=>wet.add(i));for(const i of wet)cost[i]*=1.7;
+ for(const r of m.objects)if(r.kind==='route'&&r.points?.length>1&&!r.wall&&!r.maritime&&!r.riverTravel&&!r.paintStroke&&!r.spaceRoute)along(r.points,i=>{if(Number.isFinite(cost[i]))cost[i]=Math.min(cost[i],way==='cart'||way==='car'?.6:.75);});
+ return {g,cost,cell,cw,ch};
+}
+function findWay(m,a,b,way){
+ const ground=measureGround(m,way);if(!ground)return null;
+ const {g,cost,cell,cw,ch}=ground,start=cell(a),goal=cell(b),ship=way==='ship';
+ if(!Number.isFinite(cost[start])||!Number.isFinite(cost[goal]))return {blocked:ship?'A ship needs water at both ends.':'One of these points is in the water.'};
+ const n=cost.length,best=new Float64Array(n).fill(Infinity),from=new Int32Array(n).fill(-1),done=new Uint8Array(n),heap=new FloodHeap();best[start]=0;heap.push({i:start,h:0});
+ while(heap.length){
+  const {i}=heap.pop();if(done[i])continue;done[i]=1;if(i===goal)break;
+  const x=i%g.cols,y=Math.floor(i/g.cols);
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+   const xx=x+dx,yy=y+dy;if(!dx&&!dy||xx<0||yy<0||xx>=g.cols||yy>=g.rows)continue;
+   const j=yy*g.cols+xx;if(!Number.isFinite(cost[j])||dx&&dy&&(!Number.isFinite(cost[y*g.cols+xx])||!Number.isFinite(cost[yy*g.cols+x])))continue;
+   const c=best[i]+Math.hypot(dx*cw,dy*ch)*(cost[i]+cost[j])/2;if(c<best[j]){best[j]=c;from[j]=i;heap.push({i:j,h:c});}
+  }
+ }
+ if(!Number.isFinite(best[goal]))return {blocked:ship?'No open water joins these points.':'No land joins these points.'};
+ const cells=[];for(let i=goal;i>=0;i=from[i])cells.push(i);cells.reverse();
+ const raw=cells.map(i=>[(i%g.cols+.5)*cw,(Math.floor(i/g.cols)+.5)*ch]);if(raw.length<2)return {points:[a,b]};raw[0]=a;raw[raw.length-1]=b;
+ const eased=raw.map((p,i)=>i&&i<raw.length-1?[(raw[i-1][0]+p[0]*2+raw[i+1][0])/4,(raw[i-1][1]+p[1]*2+raw[i+1][1])/4]:p);
+ return {points:eased.every(p=>Number.isFinite(cost[cell(p)]))?eased:raw};
+}
+function measureEffort(m,points,way){
+ const ground=measureGround(m,way);if(!ground)return pathLength(points);let sum=0;
+ for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]),k=Math.max(1,Math.ceil(d/Math.min(ground.cw,ground.ch)*2));for(let j=0;j<k;j++){const c=ground.cost[ground.cell([a[0]+(b[0]-a[0])*(j+.5)/k,a[1]+(b[1]-a[1])*(j+.5)/k])];sum+=d/k*(Number.isFinite(c)?c:1);}}
+ return sum;
+}
+// A travelling day is eight hours, so short journeys read as hours or minutes.
+function journeyTime(days){
+ const hours=days*8,minutes=Math.max(1,Math.round(hours*60));
+ if(minutes<60)return 'about '+minutes+' min';
+ if(hours<7.5){const h=hours<3?hours.toFixed(1).replace(/\.0$/,''):String(Math.round(hours));return 'about '+h+(h==='1'?' hour':' hours');}
+ const d=days<10?days.toFixed(1).replace(/\.0$/,''):String(Math.round(days));return 'about '+d+(d==='1'?' day':' days');
+}
+const measureNumber=n=>n>=100?Math.round(n).toLocaleString('en'):n>=10?n.toFixed(1):n.toFixed(2);
+function measureResult(m){
+ const s=measuring;if(s.path.length<2)return null;const scale=measureScale(m),miles=MEASURE_UNITS[String(m.gridSettings.unit).trim().toLowerCase()];
+ return {units:pathLength(s.path)*scale,days:miles?measureEffort(m,s.path,s.way)*scale*miles/MEASURE_WAYS[s.way][1]:NaN};
+}
+function updateMeasure(m){
+ const s=measuring,route=s.route&&travelCandidates(m).find(c=>c.id===s.route);s.note='';
+ if(route){s.path=sampleCurve((route.object||route.terrain).points);return;}
+ s.route='';s.path=s.points.slice(0,1);
+ for(let i=1;i<s.points.length;i++){
+  let part=[s.points[i-1],s.points[i]];
+  if(s.find){const w=findWay(m,part[0],part[1],s.way);if(w?.points)part=w.points;else s.note=w?.blocked||'This map has no terrain to follow, so the line is straight.';}
+  s.path.push(...part.slice(1));
+ }
+}
+function measureArt(m){
+ const s=measuring;if(s.map!==m.id||!s.path.length)return '';
+ const px=(mapViewport?.w||m.width)/($('#mapStage')?.clientWidth||m.width),d=linePath(cartoHover&&!s.route?[...s.path,cartoHover]:s.path);
+ return `<g id="measureArt" pointer-events="none"><path d="${d}" fill="none" stroke="#14252b" stroke-width="${7*px}" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#f2b12c" stroke-width="${3.5*px}" stroke-linejoin="round" stroke-linecap="round"/>${s.points.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${6*px}" fill="#fff" stroke="#14252b" stroke-width="${3*px}"/>`).join('')}</g>`;
+}
+const measureSVGBase=mapSVG;mapSVG=function(m,opts={}){const svg=measureSVGBase(m,opts);return opts.exporting||mapTool!=='measure'||mapInteractionMode!=='edit'?svg:svg.replace(/<\/svg>\s*$/,()=>measureArt(m)+'</svg>');};
+const measureOptionsBase=cartoToolOptions;cartoToolOptions=function(m){
+ if(mapTool!=='measure')return measureOptionsBase(m);
+ if(measuring.map!==m.id)measuring={...measuring,map:m.id,points:[],path:[],note:''};
+ const s=measuring,r=measureResult(m);
+ return `<strong>Measure</strong><label>Map width<input id="measureAcross" type="number" min=".01" step="any" value="${+(m.width*measureScale(m)).toPrecision(6)}"></label><label>in<input id="measureUnit" list="measureUnits" value="${esc(m.gridSettings.unit)}"><datalist id="measureUnits"><option>miles<option>km<option>leagues<option>feet<option>metres</datalist></label><label>Travel<select id="measureWay">${Object.entries(MEASURE_WAYS).map(([k,[n]])=>`<option value="${k}" ${k===s.way?'selected':''}>${n}</option>`).join('')}</select></label><label class="check"><input id="measureFind" type="checkbox" ${s.find?'checked':''}>Find a way</label><output id="measureResult">${r?`<strong>${measureNumber(r.units)} ${esc(m.gridSettings.unit)}</strong>${Number.isFinite(r.days)?' · '+journeyTime(r.days):''}`:'Click two or more places.'}</output>${s.note?`<span>${esc(s.note)}</span>`:''}${travelCandidates(m).length?`<select id="measureRoute" aria-label="Measure a route on the map"><option value="">A route on the map…</option>${travelCandidates(m).map(c=>`<option value="${esc(c.id)}" ${c.id===s.route?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`:''}${s.path.length>1&&!s.route?btn('Keep as a route','measure-keep'):''}${s.path.length?btn('Clear','measure-clear'):''}`;
+};
+const measureBindBase=bindMap;bindMap=function(){
+ measureBindBase();const stage=$('#mapStage');if(!stage)return;const down=stage.onpointerdown,move=stage.onpointermove;
+ stage.onpointerdown=e=>{
+  if(mapTool!=='measure'||mapInteractionMode!=='edit'||e.button!==0||cartoSpace||e.altKey)return down(e);
+  e.preventDefault();const m=currentMap();if(measuring.map!==m.id)measuring={...measuring,map:m.id,points:[],path:[]};
+  if(measuring.points.length>=60){toast('A measured path can have up to 60 points.');return;}
+  measuring.route='';measuring.points.push(snapMapPoint(mapPoint(e),m));cartoHover=null;updateMeasure(m);render();
+ };
+ stage.onpointermove=e=>{
+  move?.(e);if(mapTool!=='measure'||cartoPointer||!measuring.points.length)return;cartoHover=mapPoint(e);
+  const old=stage.querySelector('#measureArt');if(!old)return;const box=document.createElementNS('http://www.w3.org/2000/svg','g');box.innerHTML=measureArt(currentMap());old.replaceWith(box.firstChild);
+ };
+};
+document.addEventListener('change',e=>{
+ const id=e.target.id,m=currentMap();if(!['measureAcross','measureUnit','measureWay','measureFind','measureRoute'].includes(id)||!m)return;
+ if(id==='measureAcross'){const v=+e.target.value;if(!(v>0&&v<1e9))return render();mutate(()=>{const g=currentMap().gridSettings;g.unitsPerCell=v*g.size/m.width;});}
+ else if(id==='measureUnit'){const unit=e.target.value.trim().slice(0,100);if(unit)mutate(()=>{currentMap().gridSettings.unit=unit;});else render();}
+ else{if(id==='measureRoute'){measuring.route=e.target.value;measuring.points=[];}else if(id==='measureWay')measuring.way=e.target.value;else measuring.find=e.target.checked;updateMeasure(m);render();}
+});
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-action]')?.dataset.action;
+ if(a==='measure-clear'){measuring.points=[];measuring.route='';updateMeasure(currentMap());render();}
+ if(a==='measure-keep'){
+  const sea=measuring.way==='ship',points=clone(measuring.path),r=measureResult(currentMap());
+  mutate(()=>{const m=currentMap(),o=generatedObject('route',{points,stroke:2,color:mapTheme(m).route,autoGenerated:false,maritime:sea,displayName:(sea?'Sea way':'Way')+' · '+measureNumber(r.units)+' '+m.gridSettings.unit});if(sea)o.routeType='sea';m.objects.push(o);mapSelection=o.id;mapMulti=new Set([o.id]);mapTool='select';mapInspectorTab='arrange';});
+  measuring.points=[];measuring.path=[];
+ }
+});
+// The button under the map opens the tool while editing; reading a map keeps the simple window.
+document.addEventListener('click',e=>{if(!e.target.closest('[data-action="next-measure"]')||mapInteractionMode!=='edit')return;e.preventDefault();e.stopImmediatePropagation();setCartoTool('measure');},true);
+document.addEventListener('keydown',e=>{
+ if(mapTool!=='measure'||view!=='maps'||!measuring.points.length||$('#dialog').open||e.target.closest('input,textarea,select'))return;
+ if(e.key==='Escape')measuring.points=[];else if(e.key==='Backspace')measuring.points.pop();else return;
+ e.preventDefault();e.stopImmediatePropagation();updateMeasure(currentMap());render();
+},true);
+Object.assign(window.JagoWorld,{findWay,measureGround,journeyTime,mapSVG,bindMap});
+
+/* SPDX-License-Identifier: MIT · Names that follow a sound: from your own examples, or from invented sound patterns */
+'use strict';
+// Invented syllable patterns, not samples of any real language.
+const SOUND_PATTERNS={
+ open:{name:'Open & airy',on:['','l','m','n','v','r','s','h'],mid:['a','e','i','o','ia','ea','ai'],off:['','','','l','n','r'],size:[2,4]},
+ clipped:{name:'Short & hard',on:['k','t','g','d','b','kr','dr','br','gr','st'],mid:['a','o','u','e'],off:['k','g','t','rk','rd','nd','sk','d'],size:[1,2]},
+ rolling:{name:'Long & rolling',on:['r','br','m','v','d','l','t','ph','th'],mid:['a','o','u','ae','au','e'],off:['r','n','','m','nd','l',''],size:[3,4]},
+ hushed:{name:'Hushed & soft',on:['s','sh','h','f','th','w','y'],mid:['i','e','a','ee','u'],off:['sh','s','','n','f','th',''],size:[2,3]},
+ singing:{name:'Sing-song',on:['p','t','k','m','n','l','r','w'],mid:['a','i','u','o','e'],off:['','','','','ng'],size:[2,4]},
+ buzzing:{name:'Strange & buzzing',on:['z','x','zh','v','q','ts','kz'],mid:['i','y','u','a','ee'],off:['z','x','k','th','','zz','r'],size:[1,3]}
+};
+for(const [key,p]of Object.entries(SOUND_PATTERNS))NAME_CULTURES['sound-'+key]={...NAME_CULTURES.common,name:'Sound: '+p.name,pattern:key};
+function patternRoots(key,r,count){
+ const p=SOUND_PATTERNS[key],pick=a=>a[Math.floor(r()*a.length)],out=new Set();
+ for(let i=0;i<count*12&&out.size<count;i++){
+  const size=p.size[0]+Math.floor(r()*(p.size[1]-p.size[0]+1));let word='';
+  for(let k=0;k<size;k++){let on=pick(p.on);if(!on&&/[aeiouy]$/.test(word))on=pick(p.on.filter(Boolean));word+=on+pick(p.mid)+(k===size-1||r()<.3?pick(p.off):'');}
+  word=word.replace(/(.)\1\1+/g,'$1$1');if(word.length>2&&word.length<13&&!/[^aeiouy]{4}/.test(word))out.add(word[0].toUpperCase()+word.slice(1));
+ }
+ return [...out];
+}
+// Learns which letters follow which from the examples, and never hands an example back.
+function exampleRoots(text,r,count){
+ const words=[...new Set(String(text).split(/[\s,;]+/).map(w=>w.toLocaleLowerCase()).filter(w=>/^[\p{L}'’-]{2,30}$/u.test(w)))];if(words.length<4)throw Error('Give at least four example names to learn a sound from.');
+ const next=new Map(),known=new Set(words),sizes=words.map(w=>w.length),longest=Math.min(16,Math.max(...sizes)+1),shortest=Math.max(2,Math.min(...sizes));
+ for(const w of words){const s='^^'+w+'$';for(let i=2;i<s.length;i++)for(const k of [s.slice(i-2,i),s[i-1]]){if(!next.has(k))next.set(k,[]);next.get(k).push(s[i]);}}
+ const out=new Set();
+ for(let tries=0;tries<count*60&&out.size<count;tries++){
+  let w='^^',ended=false;
+  while(w.length<longest+3){const two=next.get(w.slice(-2)),one=next.get(w.at(-1)),pool=two&&(r()<.72||!one)?two:one;if(!pool)break;const c=pool[Math.floor(r()*pool.length)];if(c==='$'){ended=true;break;}w+=c;}
+  w=w.slice(2);if(ended&&w.length>=shortest&&w.length<=longest&&!known.has(w)&&!/(.)\1\1/.test(w)&&/\p{L}$/u.test(w))out.add(w.replace(/(^|['’-])(\p{L})/gu,(x,a,b)=>a+b.toLocaleUpperCase()));
+ }
+ // Close-knit examples join in few ways, so their own vowels are also tried in each other's places.
+ const vowels=[...new Set(words.join('').match(/[aeiouy]/g)||[])];
+ for(let tries=0;vowels.length>1&&out.size<Math.min(count,24)&&tries<600;tries++){const w=words[Math.floor(r()*words.length)],spots=[...w.matchAll(/[aeiouy]/g)].map(x=>x.index);if(!spots.length)continue;const at=spots[Math.floor(r()*spots.length)],n=w.slice(0,at)+vowels[Math.floor(r()*vowels.length)]+w.slice(at+1);if(!known.has(n))out.add(n.replace(/(^|['’-])(\p{L})/gu,(x,a,b)=>a+b.toLocaleUpperCase()));}
+ if(!out.size)throw Error('These examples are too alike to make new names. Add a few more.');return [...out];
+}
+nameRoots=function({culture,seed,kind,samples}){const r=rng((seed||'names')+'|sound|'+(samples?'':culture)+'|'+kind);if(samples?.trim())return exampleRoots(samples,r,90);const p=NAME_CULTURES[culture]?.pattern;return p?patternRoots(p,r,90):null;};
+const soundDialogBase=openNameWorkshop;openNameWorkshop=function(){
+ soundDialogBase();const count=$('#workshopNameCount');if(!count||$('#workshopNameSamples'))return;
+ count.closest('.fields').insertAdjacentHTML('afterend',`<div class="fields" id="soundFields">${field('Sound like these (optional)',`<textarea id="workshopNameSamples" rows="2" maxlength="2000" placeholder="At least four names, such as your own characters or towns">${esc(workshopNameSettings.samples||'')}</textarea>`,true)}</div>`);
+ const m=currentMap();if(m)$('#dialogBody [data-action="workshop-names-generate"]')?.insertAdjacentHTML('afterend',btn('Name the places on '+esc(m.name)+'…','names-for-map'));
+};
+/* ---------- A whole map at once ---------- */
+const MAP_NAME_KINDS={town:'city',capital:'city',port:'city',village:'city',farm:'family',castle:'dungeon',fort:'dungeon',ruin:'dungeon',cave:'dungeon',mountain:'mountain',hill:'mountain',volcano:'mountain',cliff:'mountain',forest:'forest',jungle:'forest',swamp:'forest',temple:'faction',cathedral:'faction',monastery:'faction',manor:'family',landmark:'city',camp:'city',station:'city',planet:'person',moon:'person',star:'person',habitat:'city',shipyard:'city'};
+// The generator's own numbers count as having no name yet.
+const placeholder=o=>/^(Capital|Settlement|Town|Port|Village|Outpost|Station)( \d+)?$/.test(o.label||'');
+function mapPlaces(m,all){return m.objects.filter(o=>o.kind==='symbol'&&Object.hasOwn(MAP_NAME_KINDS,o.symbol)&&!o.ambientEffect&&!o.locked&&!o.entryId&&(all||!o.label||placeholder(o)));}
+function nameMapPlaces(m,settings,all){
+ const places=mapPlaces(m,all),used=new Set([...world.entries.map(e=>e.name),...m.objects.map(o=>o.label)].filter(Boolean)),pools={};let n=0;
+ for(const o of places){
+  const kind=MAP_NAME_KINDS[o.symbol];if(!pools[kind]){pools[kind]=[];for(let round=0;round<Math.ceil(places.length/40)+2;round++)pools[kind].push(...generateWorldNames({...settings,kind,count:40,seed:settings.seed+'|map|'+round}).map(x=>x.name));}
+  const name=pools[kind].find(x=>!used.has(x));if(!name)continue;used.add(name);const old=o.label;o.label=name;o.displayName=name;n++;
+  // Roads are called after the places they join.
+  if(old)for(const r of m.objects)if(r.linkFrom===o.id||r.linkTo===o.id)for(const key of ['displayName','label'])if(typeof r[key]==='string')r[key]=r[key].split(' → ').map(x=>x===old?name:x).join(' → ');
+ }
+ return n;
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-action]')?.dataset.action;if(a!=='names-for-map'&&a!=='names-map-apply')return;
+ try{
+  if(a==='names-for-map'){
+   const m=currentMap(),empty=mapPlaces(m,false).length,every=mapPlaces(m,true).length,named=every-empty,settings={...workshopNameSettings};for(const [key,id]of [['culture','Culture'],['seed','Seed'],['starts','Starts'],['ends','Ends'],['prefix','Prefix'],['suffix','Suffix'],['samples','Samples']])settings[key]=$('#workshopName'+id).value;if(settings.samples.trim())exampleRoots(settings.samples,rng('check'),1);workshopNameSettings=settings;
+   modal('Name the places on '+m.name,every?`<p>${empty?empty+(empty===1?' place has':' places have')+' no name yet.':'Every place already has a name.'} Places linked to an entry, and locked ones, keep theirs.</p>${named?`<div class="fields"><label class="check"><input id="nameEveryPlace" type="checkbox" ${empty?'':'checked'}>Also rename the ${named} already named</label></div>`:''}`:'<p>This map has no free towns, ruins or other marked places to name.</p>',btn('Back','workshop-names')+(every?btn('Name them','names-map-apply','','accent'):''));
+  }else{
+   const all=!!$('#nameEveryPlace')?.checked;let n=0;mutate(()=>{n=nameMapPlaces(currentMap(),workshopNameSettings,all);});$('#dialog').close();toast(n?n+(n===1?' place named.':' places named.')+' Undo brings the old names back.':'Nothing to name.');
+  }
+ }catch(error){toast(error.message);}
+});
+Object.assign(window.JagoWorld,{openNameWorkshop,generateWorldNames,nameMapPlaces});
+
 /* SPDX-License-Identifier: MIT · The page around the world: areas, pages, map tools and Find */
 'use strict';
 // Runs last. It arranges controls that the desks above already own, and keeps no second copy of a setting.
@@ -4908,6 +5183,9 @@ function shellMaps() {
   // The tabs stay in one place, whatever a tool adds above them.
   const tabs = panel.querySelector('.inspector-tabs');
   if (tabs) panel.prepend(tabs);
+  // Choosing a look comes before adjusting one.
+  const looks = panel.querySelector('.workshop-style');
+  if (looks) (panel.querySelector('.inspector-setting-search') || tabs).after(looks, ...panel.querySelectorAll('#heightDesk,.map-label-options'));
   for (const b of panel.querySelectorAll('.inspector-tabs button'))
     if (SHELL_MAP_TABS[b.dataset.tab]) {
       b.title = b.textContent;

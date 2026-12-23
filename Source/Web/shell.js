@@ -120,6 +120,9 @@ function shellMaps() {
   // The tabs stay in one place, whatever a tool adds above them.
   const tabs = panel.querySelector('.inspector-tabs');
   if (tabs) panel.prepend(tabs);
+  // Choosing a look comes before adjusting one.
+  const looks = panel.querySelector('.workshop-style');
+  if (looks) (panel.querySelector('.inspector-setting-search') || tabs).after(looks, ...panel.querySelectorAll('#heightDesk,.map-label-options'));
   for (const b of panel.querySelectorAll('.inspector-tabs button'))
     if (SHELL_MAP_TABS[b.dataset.tab]) {
       b.title = b.textContent;

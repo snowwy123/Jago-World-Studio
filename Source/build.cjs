@@ -10,6 +10,7 @@ modules.push('space-architecture','family-studio','world-continuity','generation
 const fonts=[['Cinzel','Cinzel.ttf'],['IM Fell English','IM-Fell-English.ttf'],['Rajdhani','Rajdhani.ttf']];
 modules.push('studio-completion','suite-round','portrait-workshop','family-workshop');
 modules.push('world-refresher','harbour-refresher','authoring-ux','coast-analysis','world-book','choice-reader','generation-guard','book-presentations','aster-quay-study');
+modules.push('height-lines','map-measure','name-sounds');
 modules.push('shell');
 const fontCSS=fonts.map(([name,file])=>`@font-face{font-family:'${name}';src:url(data:font/ttf;base64,${fs.readFileSync(path.join(__dirname,'Fonts',file)).toString('base64')}) format('truetype');font-weight:100 900;font-display:swap;}`).join('\n');
 const audio=JSON.parse(fs.readFileSync(path.join(__dirname,'Audio/catalog.json'),'utf8')).map(a=>{const data=fs.readFileSync(path.join(__dirname,'Audio',a.file));return {...a,credit:a.credit||'Kenney',license:a.license||'CC0',url:a.url||'https://kenney.nl/assets/rpg-audio',bytes:data.length,src:'data:'+a.mime+';base64,'+data.toString('base64')};});

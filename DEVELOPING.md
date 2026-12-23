@@ -16,10 +16,16 @@ With Playwright and Microsoft Edge available, run `node Source/Tests/world-refre
 
 For Windows checks, copy Source/Native-probes/world-refresher.js into a new isolated folder as probe.js. Launch Jago-World.exe with `--test` followed by that folder. The native harness writes result.json and closes. Keep test profiles separate from your working profile. These checks do not exercise installer maintenance or every Workscape route.
 
-## Interface (0.25)
+## Interface (0.26)
 
 `Source/Web/shell.html` holds the bar, the World menu, the rail and the page area. The desks still draw their own pages; `shell.js` runs last, groups the pages into areas, gathers the map tools, and handles Find and appearances. `SHELL_AREAS` and `SHELL_PAGES` decide where a new page appears.
 
 `features.css` holds the layouts of individual desks and dialogs. `world.css` holds this studio's colours, its ten own appearances, and shared parts such as cards, fields and the map desk.
 
 `look.css`, `look.js` and `fonts` are copies of the look shared by every studio. Edit them in `Jago-Suite/Suite/Look` and run `sync.cjs` there. Run `node Source/Tests/shell-browser.cjs` after interface changes.
+
+## Height, measuring and names
+
+`height-lines.js` adds contour, number and colour settings for maps with terrain (`map.contours`, absent until changed). `map-measure.js` is the Measure tool: distance, travel time and Find a way, which avoids water, prefers roads and slows down on hills, woods and rivers. `name-sounds.js` makes names from example names or invented syllable patterns, and can name every free place on a map at once. Older maps and names with the same seed stay the same.
+
+Run `node Source/Tests/heights-measure-names.cjs [an earlier index.html]`; the second part compares old maps.

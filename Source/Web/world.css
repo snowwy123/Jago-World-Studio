@@ -208,10 +208,11 @@ body[data-area=Maps] .map-layout{position:absolute;inset:0;display:grid;grid-tem
 .map-wrap>.carto-options{left:102px;top:66px;max-width:calc(100% - 114px);display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;padding:4px 12px;min-height:44px}
 .map-wrap:has(.map-neighbours:not(:empty))>.carto-options{top:110px}
 .carto-options>span{color:var(--j-quiet)}
-#main .carto-options label:not(.check,.fields *){display:flex;align-items:center;gap:8px;margin:0;color:var(--j-text);font-size:14px;white-space:nowrap}
-#main .carto-options label:not(.fields *)>:is(select,input[type=number]){margin:0;width:auto;max-width:130px}
-#main .carto-options label:not(.fields *)>input[type=number]{width:64px}
-#main .carto-options label:not(.fields *)>input[type=range]{width:90px;margin:0}
+#main #measureUnit{width:86px;margin:0}#main #measureRoute{width:auto;max-width:190px;margin:0}
+#main .map-wrap>.carto-options label:not(#bar,.check,.fields *){display:flex;align-items:center;gap:8px;margin:0;color:var(--j-text);font-size:14px;white-space:nowrap}
+#main .map-wrap>.carto-options label:not(.fields *)>:is(select,input[type=number]){margin:0;width:auto;max-width:130px}
+#main .map-wrap>.carto-options label:not(.fields *)>input[type=number]{width:64px}
+#main .map-wrap>.carto-options label:not(.fields *)>input[type=range]{width:90px;margin:0}
 .carto-options output{min-width:34px;font-variant-numeric:tabular-nums}
 .carto-options details{position:relative}
 .carto-options details[open] .fields{position:absolute;top:36px;left:0;width:240px;background:var(--j-panel);border-radius:12px;padding:12px 12px 6px;box-shadow:0 14px 50px #0007;display:block;margin:0}
