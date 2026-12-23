@@ -29,3 +29,11 @@ For Windows checks, copy Source/Native-probes/world-refresher.js into a new isol
 `height-lines.js` adds contour, number and colour settings for maps with terrain (`map.contours`, absent until changed). `map-measure.js` is the Measure tool: distance, travel time and Find a way, which avoids water, prefers roads and slows down on hills, woods and rivers. `name-sounds.js` makes names from example names or invented syllable patterns, and can name every free place on a map at once. Older maps and names with the same seed stay the same.
 
 Run `node Source/Tests/heights-measure-names.cjs [an earlier index.html]`; the second part compares old maps.
+
+## Maps (0.27)
+
+- **Generate a map** (`generate-desk.js`) opens on pictured starters, a live preview, a seed, a destination and *Name the places*. All older controls are moved, never rebuilt, into **All settings**, so other modules can keep finding them by id. A preview slower than 2.5 seconds turns live updates into a *Show preview* button.
+- Starter pictures live in `starter-thumbs.js`. Regenerate them when the drawing styles change: open each starter with seed `alpha`, call `previewGeneration()`, and draw it at 320 × 200.
+- `map-names.js` names new places, land and seas, gives painted styles real mountain relief, holds the four genre treatments (gilded, copper, dust, neon) and builds the first map of each starter world. Names that are hard to say are used last.
+- Starters marked `hidden` (`station`, `spacecraft`) duplicate the ring station and cruiser. They stay defined so saved presets keep working.
+- `onLand` keeps each coast's extent only until the current task ends, because coasts can be dragged.

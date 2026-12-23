@@ -1,11 +1,21 @@
 /* SPDX-License-Identifier: MIT · Uneven continental layouts */
 'use strict';
 const evenWorldLandLayout=generateAdvanced;
+// A world keeps its coasts clear of the frame. A region looks closer at one shore, so its land runs off the edges.
+function frameLands(m,s,lands,placed){
+ if(!lands.length)return lands;const W=m.width,H=m.height;
+ if(s.kind==='region'&&placed.length&&s.regionCloseUp!==false){
+  const main=placed[0].poly,c=main.reduce((a,p)=>[a[0]+p[0]/main.length,a[1]+p[1]/main.length],[0,0]),r=rng(s.seed+'-region-view'),shore=main[Math.floor(r()*main.length)],focus=[c[0]+(shore[0]-c[0])*.62,c[1]+(shore[1]-c[1])*.62],k=2.15;
+  return lands.map((poly,n)=>{let q=poly.map(p=>[W/2+(p[0]-focus[0])*k,H/2+(p[1]-focus[1])*k]);for(let round=0;round<2;round++){const wobble=rng(s.seed+'-shore-'+n+'-'+round),out=[];q.forEach((p,i)=>{const b=q[(i+1)%q.length],dx=b[0]-p[0],dy=b[1]-p[1],j=(wobble()-.5)*.34;out.push(p,[(p[0]+b[0])/2-dy*j,(p[1]+b[1])/2+dx*j]);});q=out;}return q;}).filter(q=>q.some(p=>p[0]>0&&p[0]<W&&p[1]>0&&p[1]<H));
+ }
+ const all=lands.flat(),x0=Math.min(...all.map(p=>p[0])),x1=Math.max(...all.map(p=>p[0])),y0=Math.min(...all.map(p=>p[1])),y1=Math.max(...all.map(p=>p[1])),pad=Math.min(W,H)*.065,fit=(v,a,b,size)=>{const lo=Math.max(a,pad),hi=Math.min(b,size-pad);return b-a<1?v:lo+(v-a)/(b-a)*(hi-lo);};
+ return lands.map(poly=>poly.map(p=>[fit(p[0],x0,x1,W),fit(p[1],y0,y1,H)]));
+}
 function worldLandLayout(m,settings={}){
  const s={style:'islands',count:3,coverage:65,roughness:50,seed:'world-1',landSpacing:45,landVariety:75,smallIslands:10,landDistribution:'mixed',...settings},rand=rng(s.seed+'-continental-layout'),W=m.width,H=m.height,min=Math.min(W,H),n=s.style==='continent'?1:Math.round(clamp(+s.count||3,1,12)),variety=clamp(+s.landVariety,0,100)/100,gap=min*(.008+clamp(+s.landSpacing,0,100)/100*.06),coverage=clamp(+s.coverage||65,1,100)/100,lands=[],ellipses=[],phase=rand()*Math.PI*2;
  if(s.landDistribution==='even')return evenWorldLandLayout(m,s);
  const weights=Array.from({length:n},(_,i)=>Math.pow(.44+rand()*.85,-.2)+(i===0?variety*3.5:0)),total=weights.reduce((a,b)=>a+b,0),area=W*H*(.09+coverage*.35)*(s.style==='archipelago'?.72:1),cluster=[W*(.3+rand()*.4),H*(.3+rand()*.4)];
- const make=(cx,cy,rx,ry,angle,seed,small=false)=>{const samples=small?48:Math.round(80+clamp(+s.coastDetail||50,0,100)*3),rough=clamp(+s.roughness||0,0,100)/100,points=[],co=Math.cos(angle),si=Math.sin(angle);for(let j=0;j<samples;j++){const a=j/samples*Math.PI*2,r=coastRadius(a,seed,rough,s)*(1+rough*.12*Math.sin(a*2+seed)),x=Math.cos(a)*rx*r,y=Math.sin(a)*ry*r;points.push([clamp(cx+x*co-y*si,10,W-10),clamp(cy+x*si+y*co,10,H-10)]);}return points;};
+ const make=(cx,cy,rx,ry,angle,seed,small=false)=>{const samples=small?48:Math.round(80+clamp(+s.coastDetail||50,0,100)*3),rough=clamp(+s.roughness||0,0,100)/100,points=[],co=Math.cos(angle),si=Math.sin(angle);for(let j=0;j<samples;j++){const a=j/samples*Math.PI*2,r=coastRadius(a,seed,rough,s)*(1+rough*.12*Math.sin(a*2+seed)),x=Math.cos(a)*rx*r,y=Math.sin(a)*ry*r;points.push([cx+x*co-y*si,cy+x*si+y*co]);}return points;};
  for(let i=0;i<n;i++){
   const weight=(1-variety)/n+variety*weights[i]/total,aspect=.6+rand()*1.3,base=Math.sqrt(area*weight/Math.PI),angle=rand()*Math.PI,rx0=Math.min(W*.32,base*Math.sqrt(aspect)),ry0=Math.min(H*.34,base/Math.sqrt(aspect));let placed=null;
   for(let attempt=0;attempt<2400;attempt++){
@@ -28,6 +38,6 @@ function worldLandLayout(m,settings={}){
   if(x<r*2+12||y<r*2+12||x>W-r*2-12||y>H-r*2-12)continue;const poly=make(x,y,r*(.65+rand()),r*(.65+rand()),rand()*6.28,rand()*6.28,true);
   if(lands.some(q=>pointInPolygon(x,y,q)||poly.some(p=>pointInPolygon(...p,q))||q.some(p=>pointInPolygon(...p,poly))||q.some(p=>Math.hypot(p[0]-x,p[1]-y)<r*2+min*.004)))continue;lands.push(poly);added++;
  }
- return {...s,lands,decor:[],rivers:[],riverCount:0,layoutModel:'uneven-continents-1',majorLandmasses:ellipses.length};
+ return {...s,lands:frameLands(m,s,lands,ellipses),decor:[],rivers:[],riverCount:0,layoutModel:'uneven-continents-1',majorLandmasses:ellipses.length};
 }
 generateAdvanced=worldLandLayout;

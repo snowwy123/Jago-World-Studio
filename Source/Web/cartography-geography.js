@@ -1,6 +1,8 @@
 'use strict';
 function cartoLands(m){return [...(m.coastMode==='edited'?m.objects.filter(o=>o.coastEditable).map(o=>o.points):m.terrain?.lands||[]),...m.objects.filter(o=>o.kind==='land'&&!o.coastEditable).map(o=>o.points)];}
-function onLand(m,p){return cartoLands(m).some(poly=>pointInPolygon(p[0],p[1],poly));}
+// Long sea routes ask this thousands of times in one go. Each coast's extent is remembered only until that work ends, since coasts can be dragged.
+let coastExtents=null;
+function onLand(m,p){if(!coastExtents){coastExtents=new WeakMap();queueMicrotask(()=>coastExtents=null);}const x=p[0],y=p[1];return cartoLands(m).some(poly=>{let b=coastExtents.get(poly);if(!b||b.n!==poly.length){b={n:poly.length,x0:Infinity,x1:-Infinity,y0:Infinity,y1:-Infinity};for(const q of poly){if(q[0]<b.x0)b.x0=q[0];if(q[0]>b.x1)b.x1=q[0];if(q[1]<b.y0)b.y0=q[1];if(q[1]>b.y1)b.y1=q[1];}coastExtents.set(poly,b);}return x>=b.x0&&x<=b.x1&&y>=b.y0&&y<=b.y1&&pointInPolygon(x,y,poly);});}
 function sampleCurve(points,closed=false,tension=.65){if(points.length<3)return points.map(p=>[...p]);const out=[],n=points.length;for(let i=0;i<(closed?n:n-1);i++){const a=points[(i-1+n)%n],b=points[i],c=points[(i+1)%n],d=points[(i+2)%n],prev=!closed&&i===0?b:a,next=!closed&&i===n-2?c:d,steps=Math.max(3,Math.ceil(Math.hypot(c[0]-b[0],c[1]-b[1])/5));for(let j=0;j<steps;j++){const t=j/steps,t2=t*t,t3=t2*t;out.push([0,1].map(k=>(2*t3-3*t2+1)*b[k]+(t3-2*t2+t)*(c[k]-prev[k])*tension/2+(-2*t3+3*t2)*c[k]+(t3-t2)*(next[k]-b[k])*tension/2));}}out.push([...(closed?points[0]:points.at(-1))]);return out;}
 function linePath(points,closed=false){return points.length?'M'+points.map(p=>p.map(n=>Math.round(n*100)/100).join(' ')).join('L')+(closed?'Z':''):'';}
 function cartoPath(points,closed=false,smooth=true){return linePath(smooth?sampleCurve(points,closed):points,closed);}

@@ -124,6 +124,8 @@ const { chromium } = require('playwright'),
     await p.evaluate(() => JagoWorld.openNameWorkshop());
     await p.locator('#workshopNameSamples').fill('Tamsin, Tobren, Marlow, Merrin, Corvane, Tressa, Morwen');
     if (shots) await p.screenshot({ path: shots + '/names.png' });
+    /* New maps arrive already named, so clear a few to see them offered. */
+    await p.evaluate(() => currentMap().objects.filter((o) => o.kind === 'symbol' && ['town', 'capital', 'port', 'village', 'city'].includes(o.symbol)).forEach((o, i) => { o.label = o.displayName = 'Settlement ' + (i + 1); }));
     await p.locator('[data-action=names-for-map]').click();
     assert.match(await p.locator('#dialogBody').textContent(), /no name yet/);
     await p.locator('[data-action=names-map-apply]').click();
