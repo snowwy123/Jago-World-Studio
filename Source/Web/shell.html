@@ -1,5 +1,52 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jago Worldbuilding Studio</title><style>/*STYLE*/</style></head><body>
-<header><button class="brand" data-action="navigate" data-view="home"><span class="brand-icon">✦</span><span>JAGO <strong>WORLD</strong><small>WORLDBUILDING STUDIO · 0.24.0</small></span></button><div class="world-name"><input id="worldName" aria-label="World name"><span id="saveStatus">Local recovery ready</span></div><div class="header-actions"><button data-action="undo" title="Undo · Ctrl Z">↶</button><button data-action="redo" title="Redo · Ctrl Y">↷</button><button data-action="new-world">New</button><button data-action="open-project">Open</button><button class="accent" data-action="save">Save world</button><button data-action="export">Export</button><button class="round" data-action="help" aria-label="Help">?</button></div></header>
-<div class="app"><aside class="sidebar"><div class="side-label">YOUR WORKSPACE</div><nav id="nav"></nav><div class="sidebar-bottom"><div class="side-label">FIND SOMETHING</div><input id="search" placeholder="Search your world…" aria-label="Search world"><div id="searchResults"></div><button data-action="new-entry">＋ New world entry</button><p>Small details.<br>Whole worlds.</p></div></aside><main id="main"></main></div>
-<dialog id="dialog"><div id="dialogBody"></div></dialog><input type="file" id="projectFile" accept=".jagoworld,.json" hidden><input type="file" id="assetFiles" accept="image/png,image/jpeg,image/webp,image/svg+xml" multiple hidden><div id="toast" role="status"></div><script>/*APP*/</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jago World Studio</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<!-- Top bar. Shared suite actions collect in #appMenu; shell.js lifts Send to studio into #sendSlot. -->
+<div id="bar" role="banner">
+  <button id="benchBtn" popovertarget="appMenu" aria-haspopup="menu" title="Jago World menu"><span class="craft">World</span><svg class="i" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button>
+  <div id="tasks" role="navigation" aria-label="Areas"></div>
+  <div class="bar-tools">
+    <button class="sq" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button class="sq" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo"><svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+    <button id="findTool" class="sq" title="Find anything (Ctrl+K)" aria-label="Find anything"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg></button>
+    <button id="saveWorld" class="flat" data-action="save" title="Save world (Ctrl+S)">Save</button>
+    <span id="sendSlot"></span>
+    <button id="exportWorld" class="go" data-action="export">Export</button>
+  </div>
+</div>
 
+<div id="appMenu" class="menu" popover>
+  <header>
+    <div class="world-name"><label>Name<input id="worldName" aria-label="World name"></label></div>
+    <div class="header-actions top-actions">
+      <button data-action="new-world">New…</button>
+      <button data-action="open-project">Open…</button>
+      <button class="narrow" data-press="saveWorld">Save world</button>
+      <button class="narrow" data-press="sendToStudio">Send to a studio…</button>
+      <button data-action="navigate" data-view="settings">World settings</button>
+      <button data-action="navigate" data-view="versions">Snapshots</button>
+      <button id="help" data-action="help" aria-label="Help and shortcuts">Help and shortcuts</button>
+    </div>
+  </header>
+  <p id="saveStatus" class="help">Your work is kept on this device</p>
+</div>
+
+<aside id="rail">
+  <nav id="nav" aria-label="Pages"></nav>
+  <button id="railAdd" class="rail-add" data-action="new-entry" title="Add a person, place or idea"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>New entry</span></button>
+</aside>
+<main id="main"></main>
+
+<dialog id="dialog"><div id="dialogBody"></div></dialog>
+<input type="file" id="projectFile" accept=".jagoworld,.json" hidden>
+<input type="file" id="assetFiles" accept="image/png,image/jpeg,image/webp,image/svg+xml" multiple hidden>
+<div id="toast" role="status"></div>
+<script>/*APP*/</script>
+</body>
+</html>

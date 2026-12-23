@@ -1,6 +1,6 @@
 # World authoring & shareable books
 
-World 0.24.0 development preview
+World 0.25.0 development preview
 
 ## Find and revisit
 

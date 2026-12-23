@@ -15,3 +15,11 @@ With Playwright and Microsoft Edge available, run `node Source/Tests/world-refre
 `node Source/Tests/world-integration.cjs` expects Jago-Repeat-Studio and Jago-Material-Studio beside this checkout. It uses their real adapters and checks texture scales/pixels, outgoing original data and middle-mouse navigation.
 
 For Windows checks, copy Source/Native-probes/world-refresher.js into a new isolated folder as probe.js. Launch Jago-World.exe with `--test` followed by that folder. The native harness writes result.json and closes. Keep test profiles separate from your working profile. These checks do not exercise installer maintenance or every Workscape route.
+
+## Interface (0.25)
+
+`Source/Web/shell.html` holds the bar, the World menu, the rail and the page area. The desks still draw their own pages; `shell.js` runs last, groups the pages into areas, gathers the map tools, and handles Find and appearances. `SHELL_AREAS` and `SHELL_PAGES` decide where a new page appears.
+
+`features.css` holds the layouts of individual desks and dialogs. `world.css` holds this studio's colours, its ten own appearances, and shared parts such as cards, fields and the map desk.
+
+`look.css`, `look.js` and `fonts` are copies of the look shared by every studio. Edit them in `Jago-Suite/Suite/Look` and run `sync.cjs` there. Run `node Source/Tests/shell-browser.cjs` after interface changes.
