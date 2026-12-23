@@ -18,7 +18,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright'), ass
     for (const id of ['xgenKind', 'siteBlankCanvas', 'jagoGenerationPreset', 'xgen-settlements', 'liveCityScale', 'wrCompareSeeds']) assert.equal(await p.evaluate((id) => !!document.getElementById(id) || !!document.querySelector('[data-action="' + id + '"]'), id), true, id);
     await p.getByRole('button', { name: 'Space', exact: true }).click();
     await p.locator('[data-starter=system]').click();
-    await p.waitForFunction(() => generationPreview?.map.kind === 'space');
+    await p.waitForFunction(() => generationPreview?.map.kind === 'system');
     await p.selectOption('#mhGenerateTarget', 'new');
     const maps = await p.evaluate(() => world.maps.length);
     await p.locator('#dialog [data-action=n-generate]').click();
