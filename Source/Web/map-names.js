@@ -48,7 +48,7 @@ const softSpaceBase=objectSVG;objectSVG=function(o,m,exporting=false){
 };
 // Painted and battle maps get painted peaks: a lit side, a shaded side and snow on the tall ones.
 const paintedPeakBase=mountainSVG;mountainSVG=function(x,y,size,c){
- const m=renderingMap;if(!m||!['painted','battle','dust','copper'].includes(cartoStyleKey(m))||m.customSources?.mountain)return paintedPeakBase(x,y,size,c);
+ const m=renderingMap;if(!m||!['painted','battle','dust'].includes(cartoStyleKey(m))||m.customSources?.mountain)return paintedPeakBase(x,y,size,c);
  const t=mapTheme(m),r=rng(Math.round(x)+'peak'+Math.round(y)),w=size*(.95+r()*.35),h=size*(1.25+r()*.6),lean=(r()-.5)*w*.35,rock=mixInk(t.mountain,'#b8ab93',.45),shade=mixInk(t.mountain,t.ink,.35),j=()=>(r()-.5)*size*.16,top=`${lean.toFixed(1)} ${(-h).toFixed(1)}`,mid=[(lean*.55+w*.1+j()).toFixed(1),(-h*.45).toFixed(1)],foot=[(w*.06+j()).toFixed(1),(size*.34).toFixed(1)];
  return `<g transform="translate(${x} ${y})"><ellipse cx="${w*.2}" cy="${size*.3}" rx="${w*1.15}" ry="${size*.28}" fill="${t.ink}" opacity=".14"/><path d="M${-w} ${size*.34}L${(-w*.42+j()).toFixed(1)} ${(-h*.42).toFixed(1)}L${top}L${mid}L${foot}Z" fill="${rock}"/><path d="M${top}L${(w*.5+j()).toFixed(1)} ${(-h*.36).toFixed(1)}L${w} ${size*.34}L${foot}L${mid}Z" fill="${shade}"/>${size>13&&r()<.7?`<path d="M${top}L${(lean-w*.24).toFixed(1)} ${(-h*.7).toFixed(1)}L${(lean-w*.06).toFixed(1)} ${(-h*.76).toFixed(1)}L${(lean+w*.06).toFixed(1)} ${(-h*.64).toFixed(1)}L${(lean+w*.22).toFixed(1)} ${(-h*.72).toFixed(1)}Z" fill="#f6f3e8" opacity=".9"/>`:''}</g>`;
 };

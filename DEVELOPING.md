@@ -34,6 +34,9 @@ Run `node Source/Tests/heights-measure-names.cjs [an earlier index.html]`; the s
 
 - **Generate a map** (`generate-desk.js`) opens on pictured starters, a live preview, a seed, a destination and *Name the places*. All older controls are moved, never rebuilt, into **All settings**, so other modules can keep finding them by id. A preview slower than 2.5 seconds turns live updates into a *Show preview* button.
 - Starter pictures live in `starter-thumbs.js`. Regenerate them when the drawing styles change: open each starter with seed `alpha`, call `previewGeneration()`, and draw it at 320 × 200.
-- `map-names.js` names new places, land and seas, gives painted styles real mountain relief, holds the four genre treatments (gilded, copper, dust, neon) and builds the first map of each starter world. Names that are hard to say are used last.
+- `map-names.js` names new places, land and seas, gives painted styles real mountain relief, holds the genre treatments (gilded, copper, dust, neon) and builds the first map of each starter world. Names that are hard to say are used last.
+- `stamp-art.js` draws every stamp once in named materials. The artwork set (`STAMP_SETS`) picks palette and character, the map style (`STAMP_TINT`) picks how much colour shows. A new stamp belongs in `STAMP_ART`; doors and bridges on maps stay in `cartography-render.js`.
+- `room-furnish.js` furnishes floor plans from `ROOM_RECIPES` (matched on the room's name) using the real footprints in `ROOM_PIECES`: backs to the walls, doorways, stairs, passages and names kept clear. Dungeon, mine and crypt chambers keep their own set pieces (`SET_ROOMS`).
+- `map-legible.js` sizes places on new land maps, opens the ground around them and their names, and strengthens lettering. It never touches anything that was already on the map. `Tests/map-stamps-rooms.cjs` checks stamps and rooms.
 - Starters marked `hidden` (`station`, `spacecraft`) duplicate the ring station and cruiser. They stay defined so saved presets keep working.
 - `onLand` keeps each coast's extent only until the current task ends, because coasts can be dragged.
