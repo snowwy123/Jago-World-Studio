@@ -8,7 +8,7 @@ modules.push('builtin-kits');
 modules.push('kit-creator','map-living-detail','world-workshop-expansion','map-home','moody-cartography','map-performance','map-room-footprints','final-refinement','adventure-refinement','region-refinement','city-final-polish','refinement-atmosphere','refinement-maps','refinement-world','refinement-sites','refinement-finish','fortified-followup');
 modules.push('space-architecture','family-studio','world-continuity','generation-review','manual-workshop','environment-fields','site-architecture-depth','studio-usability-round','refinement-showcases','local-generation','map-furniture-workshop','consolidation-workflows');
 const fonts=[['Cinzel','Cinzel.ttf'],['IM Fell English','IM-Fell-English.ttf'],['Rajdhani','Rajdhani.ttf']];
-modules.push('studio-completion','suite-round','portrait-workshop','family-workshop');
+modules.push('studio-completion','suite-round','portrait-artist','portrait-workshop','portrait-desk','family-workshop');
 modules.push('world-refresher','harbour-refresher','authoring-ux','coast-analysis','world-book','choice-reader','generation-guard','book-presentations','aster-quay-study');
 modules.push('height-lines','map-measure','name-sounds');
 modules.push('map-variety','map-hands','map-fast','map-names','stamp-art','starter-thumbs','generate-desk','map-places','room-furnish','map-legible','shell');
