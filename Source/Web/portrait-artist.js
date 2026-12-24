@@ -326,6 +326,6 @@ const PortraitArtist=(()=>{
    if(s==='pattern')for(let y=0;y<11;y++)for(let x=0;x<11;x++){const X=x*20+(y%2)*10,Y=y*18;poly([[X,Y-7],[X+5,Y],[X,Y+7],[X-5,Y]],y%2?l:d,.6)}
   }
  }
- return{choices,draw,defaults,skins,hairs,cloths,accents,eyeColours,odd,backs,mix,lum,dark,light};
+ return{line,brush,choices,draw,defaults,skins,hairs,cloths,accents,eyeColours,odd,backs,mix,lum,dark,light};
 })();
 if(typeof module!=='undefined')module.exports=PortraitArtist;
