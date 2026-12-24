@@ -34,9 +34,19 @@ function drawGeneratePicture(run=++generateRun){
  }catch(error){host.innerHTML='';$('#gdStatus').textContent=error.message;}
 }
 function generateButtonText(){const b=$('#dialog [data-action="n-generate"]'),fresh=$('#mhGenerateTarget')?.value==='new';if(b)b.textContent=fresh?'Make this map':'Replace this map';if($('#gdDestinationNote'))$('#gdDestinationNote').textContent=fresh?'Your current map stays as it is.':'Generated land and details are redrawn. Anything you added by hand stays, and Undo brings the old map back.';}
+// A guild house does not belong on top of a coastline: a starter of another kind offers itself as a new map,
+// unless the person has already said where it should go.
+let generateChose=false;
+function suggestDestination(key){
+ const target=$('#mhGenerateTarget'),p=JAGO_GENERATION_PRESETS[key],m=currentMap();if(!target||!p||generateChose||!$('#gdCards'))return;
+ const family=k=>['space','system'].includes(k)?'space':['world','region'].includes(k)?'land':k,other=family(p.kind)!==family(m.kind)&&m.objects.length>0,want=other?'new':'current',name=$('#mhNewName'),short=Object.assign({},...Object.values(GENERATE_GROUPS))[key]||p.name;
+ if(name&&(!name.value||name.value==='New map'||name.dataset.suggested===name.value)){const taken=new Set(world.maps.map(x=>x.name));let n=short,i=2;while(taken.has(n))n=short+' '+i++;name.value=n;name.dataset.suggested=n;}
+ if(target.value!==want){target.value=want;target.dispatchEvent(new Event('change',{bubbles:true}));}
+}
+const generatePresetBase=applyCompleteGenerationPreset;applyCompleteGenerationPreset=function(key){const keep=['mhGenerateTarget','mhNewName','mhNewParent'].map(id=>[id,document.getElementById(id)?.value]);generatePresetBase(key);for(const [id,value] of keep){const e=document.getElementById(id);if(e&&value!==undefined)e.value=value;}suggestDestination(key);};
 const generateDeskBase=generationDialogSmart;generationDialogSmart=function(...args){
  generateDeskBase(...args);const body=$('#dialogBody'),head=body?.querySelector('.dialog-head'),foot=body?.querySelector('.dialog-foot'),preset=$('#jagoGenerationPreset');if(!head||!preset||$('#gdCards'))return;
- generateAuto=true;generateGroup=generateGroupFor(currentMap());$('#dialog').classList.add('generate-dialog');$('#dialog').addEventListener('close',()=>{$('#dialog').classList.remove('generate-dialog');clearTimeout(generateTimer);generateRun++;},{once:true});
+ generateAuto=true;generateChose=false;generateGroup=generateGroupFor(currentMap());$('#dialog').classList.add('generate-dialog');$('#dialog').addEventListener('close',()=>{$('#dialog').classList.remove('generate-dialog');clearTimeout(generateTimer);generateRun++;},{once:true});
  for(const [k,p]of Object.entries(JAGO_GENERATION_PRESETS))if(p.hidden)preset.querySelector(`option[value="${k}"]`)?.remove();
  const rest=[...body.children].filter(e=>e!==head&&e!==foot),desk=document.createElement('div'),all=document.createElement('details');desk.className='gd-desk';all.className='gd-all';all.innerHTML='<summary>All settings</summary>';all.append(...rest);
  desk.innerHTML=`<div class="gd-pick"><div id="gdTabs" class="gd-tabs" role="group" aria-label="Kinds of map">${Object.keys(GENERATE_GROUPS).map(g=>`<button type="button" data-group="${esc(g)}">${esc(g)}</button>`).join('')}</div><div id="gdFind"></div><div id="gdCards" class="gd-cards"></div></div><div class="gd-result"><div id="gdPicture" class="gd-picture"></div><div class="gd-line"><span id="gdStatus" role="status"></span><button type="button" id="gdShow" hidden>Show preview</button><button type="button" id="gdAnother">Another version</button></div><div id="gdChoices" class="gd-choices"></div><label class="check"><input id="newMapNames" type="checkbox" checked>Name the places</label><p id="gdDestinationNote" class="map-tip"></p></div>`;
@@ -54,5 +64,5 @@ document.addEventListener('click',e=>{
  if(e.target.id==='gdShow'){$('#gdStatus').textContent='Drawing…';setTimeout(drawGeneratePicture,30);}
 });
 document.addEventListener('input',e=>{if(!$('#gdCards')||!e.target.closest('#dialogBody'))return;if(e.target.id==='fullStarterSearch')generateCards();else if(!['mhNewName','personalPresetName'].includes(e.target.id)&&e.target.id!=='mhNewParent')generatePicture();});
-document.addEventListener('change',e=>{if(!$('#gdCards')||!e.target.closest('#dialogBody'))return;if(e.target.id==='mhGenerateTarget')setTimeout(generateButtonText);else if(!['fullStarterSearch','mhNewName','mhNewParent'].includes(e.target.id))generatePicture();});
+document.addEventListener('change',e=>{if(!$('#gdCards')||!e.target.closest('#dialogBody'))return;if(e.target.id==='mhGenerateTarget'){if(e.isTrusted)generateChose=true;setTimeout(generateButtonText);if(e.isTrusted)generatePicture();}else if(!['fullStarterSearch','mhNewName','mhNewParent'].includes(e.target.id))generatePicture();});
 Object.assign(window.JagoWorld,{generationDialogSmart});

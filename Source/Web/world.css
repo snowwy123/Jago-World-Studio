@@ -348,3 +348,8 @@ body.carto-focus[data-area=Maps] .page-head{right:12px}
  .map-navigation [data-action=c-focus]{display:none}
  #main .map-navigation select#mapSelect{max-width:110px}
 }
+
+/* The map starts beside its tools, not underneath them. */
+.map-stage:not(.explore-mode) svg{margin-left:96px;width:calc(100% - 96px);overflow:visible}
+.map-type{position:absolute;z-index:6;transform:translate(-50%,-60%);width:220px;height:40px;padding:0 12px;border-radius:10px;border:2px solid var(--j-amber,#f0b02c);background:var(--j-panel);color:inherit;font-size:16px;text-align:center;box-shadow:0 6px 22px #0005}
+.hands-join{display:block;margin:10px 0}
