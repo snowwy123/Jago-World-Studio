@@ -250,6 +250,8 @@ label.check{display:flex;gap:8px;align-items:center}
 .studio-kit-preview svg{width:100%;height:160px}
 .studio-kit-card{display:flex;flex-direction:column;gap:10px}
 .studio-kit-card h2{margin-bottom:0}
+.studio-catalog-grid:has(.studio-kit-card){grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+#portraitBatchPreview>p{grid-column:1/-1;white-space:nowrap}
 .studio-kit-card .actions{margin-top:auto}
 .studio-review-count{padding:10px}
 .studio-family-canvas{overflow:auto;max-height:65vh}
