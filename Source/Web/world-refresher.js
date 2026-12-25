@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT · World 0.23 refinement */
 'use strict';
 function worldPreviewSVG(m){const owner=world;try{world=clone(owner);return mapSVG(m,{exporting:true});}finally{world=owner;}}
-const WORLD_SURFACE_ROLES=['paper','land','water','wood','stone','forest','sand'];
+const WORLD_SURFACE_ROLES=['paper','land','water','wood','stone','forest','sand','wall','rock','path'];
 function surfaceSettings(m){return {sources:clone(m.materialSources||{}),tiles:clone(m.materialTiles||{}),tile:m.materialTile||128,x:m.materialOffsetX||0,y:m.materialOffsetY||0,rotation:m.materialRotation||0};}
 function applySurfaceSettings(m,s){m.materialSources=clone(s.sources);m.materialTiles=clone(s.tiles);m.materialTile=s.tile;m.materialOffsetX=s.x;m.materialOffsetY=s.y;m.materialRotation=s.rotation;}
 // Each surface can keep its own repeat scale; old projects retain the shared scale.

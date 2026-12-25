@@ -431,3 +431,15 @@ dialog .name-picks .name-star{padding:0;margin-right:8px;background:none;font-si
 dialog#dialog .name-pick[aria-pressed=true]{background:var(--j-text);color:var(--j-panel)}
 #nameUse[hidden]{display:none}#nameUse{align-items:center;position:sticky;bottom:0;padding:10px;border-radius:12px;background:var(--j-well)}
 .emblem-mini img,.emblem-thumb img{border-radius:0}.emblem-mini,.emblem-thumb{border-radius:0;overflow:visible}
+dialog#dialog.book-dialog{width:min(1320px,96vw);max-width:96vw}
+.book-designer{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px}
+.book-view iframe{width:100%;height:min(640px,64vh);border:0;border-radius:14px;background:var(--j-well)}
+.book-choices h3{margin:18px 0 8px;font-size:15px}.book-choices h3:first-child{margin-top:0}
+.book-looks{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+dialog .book-looks button{display:grid;grid-template-columns:repeat(3,14px);gap:4px;justify-content:center;height:auto;padding:10px 6px;border-radius:12px}
+.book-looks span{grid-column:1/-1;font-size:24px;line-height:1.1}.book-looks i{height:14px;border-radius:50%}.book-looks small{grid-column:1/-1;color:inherit;font-size:11.5px;line-height:1.2}
+dialog#dialog .book-looks button[aria-pressed=true]{box-shadow:0 0 0 3px var(--j-panel),0 0 0 6px var(--j-pick)}
+@media(max-width:900px){.book-designer{grid-template-columns:1fr}}
+.trim-group{border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);padding:4px 0}.trim-head{width:100%;display:flex;justify-content:space-between;gap:10px;padding:8px 2px;font-weight:600;background:none;border:0;text-align:left;color:inherit}.trim-head em{font-style:normal;font-weight:400;opacity:.75;text-align:right}
+.trim-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:7px;padding:4px 0 10px}.trim-tiles button{display:grid;gap:4px;padding:4px;text-align:left;height:auto;min-height:0;align-content:start}.trim-tiles svg{width:100%;height:auto;display:block;border-radius:2px;overflow:hidden}.trim-tiles span{font-size:12px;line-height:1.2;color:inherit}.trim-tiles button[aria-pressed=true]{outline:2px solid var(--accent,#c96);outline-offset:1px}
+.travel-desk{margin-top:12px}.travel-desk summary{cursor:pointer;font-weight:600;padding:7px 0}.travel-buttons{display:grid;gap:6px;margin:8px 0}
