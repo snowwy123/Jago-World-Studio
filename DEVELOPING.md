@@ -42,3 +42,7 @@ Run `node Source/Tests/heights-measure-names.cjs [an earlier index.html]`; the s
 - `onLand` keeps each coast's extent only until the current task ends, because coasts can be dragged.
 
 `height-relief.js` adds Rain-worn hills (`map.contours.hills`, absent until used), a 16-bit height map and a printable solid. It refines the map's own height grid, lowers it along `terrain.riverNetwork` and drawn rivers, and wears it with `land-carve.js`, a copy of the one in Pulse. Check: height-relief-browser.cjs.
+
+## World book for e-readers
+
+`book-epub.js` turns the finished `waBook` page into an EPUB 3, so a new chapter in book-design.js travels by itself. Pictures are drawn once and shared, scenes get a file each, and links whose target was left out become plain words. `writingOnly` makes a book of the writing alone. Check: `book-epub.cjs aster` (or `wayfarer`), then `book-epub-check.py <folder>`, which reads the files as strictly as a reader would.
