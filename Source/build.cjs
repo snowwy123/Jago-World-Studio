@@ -11,16 +11,16 @@ const fonts=[['Cinzel','Cinzel.ttf'],['IM Fell English','IM-Fell-English.ttf'],[
 modules.push('studio-completion','suite-round','portrait-artist','portrait-workshop','portrait-desk','emblem-artist','emblem-desk','family-workshop');
 modules.push('world-refresher','harbour-refresher','authoring-ux','coast-analysis','world-book','choice-reader','generation-guard','book-presentations','aster-quay-study');
 modules.push('height-lines','map-measure','name-sounds','lore-faces');
-modules.push('map-variety','map-hands','map-fast','map-names','stamp-art','starter-thumbs','generate-desk','map-places','map-walls','room-furnish','map-legible','map-travel','map-trims','map-town','map-closer','map-countryside','map-floors','shell');
+modules.push('map-variety','map-hands','map-fast','map-names','stamp-art','starter-thumbs','generate-desk','map-places','map-walls','room-furnish','map-legible','map-travel','map-trims','map-town','map-closer','map-countryside','map-floors','map-materials','map-life','shell');
 const fontCSS=fonts.map(([name,file])=>`@font-face{font-family:'${name}';src:url(data:font/ttf;base64,${fs.readFileSync(path.join(__dirname,'Fonts',file)).toString('base64')}) format('truetype');font-weight:100 900;font-display:swap;}`).join('\n');
 const audio=JSON.parse(fs.readFileSync(path.join(__dirname,'Audio/catalog.json'),'utf8')).map(a=>{const data=fs.readFileSync(path.join(__dirname,'Audio',a.file));return {...a,credit:a.credit||'Kenney',license:a.license||'CC0',url:a.url||'https://kenney.nl/assets/rpg-audio',bytes:data.length,src:'data:'+a.mime+';base64,'+data.toString('base64')};});
-modules.push('outside-exports','book-design');
+modules.push('outside-exports','book-design','map-loop-export');
 const js='const JAGO_STARTER_AUDIO='+JSON.stringify(audio)+';\nconst BUNDLED_FONT_CSS='+JSON.stringify(fontCSS)+';\n'+modules.map(n=>fs.readFileSync(path.join(web,n+'.js'),'utf8')).join('\n');
 new(require('vm').Script)(js);
 let html=fs.readFileSync(path.join(web,'shell.html'),'utf8');
 // The shared look comes first, then World's desks and dialogs, then World's own colours and parts.
 const css=name=>fs.readFileSync(path.join(web,name+'.css'),'utf8').replace(/\r\n/g,'\n').replace(/url\((fonts\/[^)]+)\)/g,(_,file)=>'url(data:font/'+path.extname(file).slice(1)+';base64,'+fs.readFileSync(path.join(web,file)).toString('base64')+')');
-html=html.replace('/*STYLE*/',()=>fontCSS+'\n'+['look','features','world'].map(css).join('\n')).replace('/*APP*/',()=>js.replace(/<\/script/gi,'<\\/script'));
+html=html.replace('/*STYLE*/',()=>fontCSS+'\n'+['look','features','world'].map(css).join('\n')).replace('<script>/*APP*/',()=>'<script>'+fs.readFileSync(path.join(__dirname,'Vendor/mediabunny.min.js'),'utf8').replace(/<\/script/gi,'<\\/script')+'</script>\n<script>'+js.replace(/<\/script/gi,'<\\/script'));
 const previewInjectionAt=html.lastIndexOf('</body>');html=html.slice(0,previewInjectionAt)+'<script>'+fs.readFileSync(path.join(__dirname,'project-preview.js'),'utf8').replace(/<\/script/gi,'<\\/script')+'</script>'+html.slice(previewInjectionAt);
 fs.writeFileSync(path.join(root,'Jago-Worldbuilding-Studio.html'),html);fs.writeFileSync(path.join(root,'index.html'),html);console.log('Offline HTML built with map assets and fonts.');
 
