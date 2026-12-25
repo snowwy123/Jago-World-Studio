@@ -242,7 +242,7 @@ function stripFields(m,s,objects){
 }
 const COMPASS_SWAPS={x:[['East','West']],y:[['North','South']]};
 function turnTown(m,s,result){
- const r=rng(s.seed+'town-side'),coastal=s.cityFootprint==='coastal'||s.townLayout==='waterfront',mx=r()<.5,my=(coastal||s.cityFootprint==='valley')&&r()<.5;if(!mx&&!my)return;
+ const r=rng(s.seed+'town-side'),coastal=s.cityFootprint==='coastal'||s.townLayout==='waterfront',mx=r()<.5,my=s.seaSide?s.seaSide!=='N':(coastal||s.cityFootprint==='valley')&&r()<.5;if(!mx&&!my)return;
  const map=([x,y])=>[mx?m.width-x:x,my?m.height-y:y],swap=text=>{let t=text;for(const [on,list] of [[mx,COMPASS_SWAPS.x],[my,COMPASS_SWAPS.y]])if(on)for(const [a,b] of list)t=t.replace(new RegExp(`\\b(${a}|${b})`,'g'),v=>v===a?b:a);return t;};
  for(const o of result.objects){if(o.points)o.points=o.points.map(map);for(const k of ['roomCenter','labelPoint','entrancePoint','entranceStreetPoint'])if(Array.isArray(o[k]))o[k]=map(o[k]);if(o.kind==='symbol'||o.kind==='label')[o.x,o.y]=map([o.x,o.y]);if(o.rotation)o.rotation=mx!==my?-o.rotation:o.rotation;if(typeof o.frontageAngle==='number'){if(mx)o.frontageAngle=Math.PI-o.frontageAngle;if(my)o.frontageAngle=-o.frontageAngle;}for(const k of ['label','displayName'])if(o[k])o[k]=swap(o[k]);}
  for(const g of m.groups||[])if(result.objects.some(o=>o.groupId===g.id))g.name=swap(g.name||'');
