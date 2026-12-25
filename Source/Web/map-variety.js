@@ -53,7 +53,7 @@ function reshapePlan(objects,map,mirror){
 }
 const varietyPlanBase=generateInteriorPlan;generateInteriorPlan=function(m,s){
  const result=varietyPlanBase(m,s);if(s.planVariety===false||s.blankCanvas||['dungeon','ruins','encampment'].includes(s.sitePlan))return result;
- const ground=varietyGround(m),ship=m.interiorPlan?.shape==='spacecraft',ring=m.interiorPlan?.blueprint==='ring',tower=s.interiorLayout==='tower',site=s.sitePlan==='fortified',shell=result.objects.find(o=>o.buildingShell);
+ const ground=varietyGround(m)||(s.groundVariety?{planVariety:s.groundVariety}:null),ship=m.interiorPlan?.shape==='spacecraft',ring=m.interiorPlan?.blueprint==='ring',tower=s.interiorLayout==='tower',site=s.sitePlan==='fortified',shell=result.objects.find(o=>o.buildingShell);
  let v;
  if(ground)v=ground.planVariety;
  else if(s.buildingOutline!=='custom'&&!s.spaceHullOutline?.length)v={seed:s.seed,mirror:!ship&&rng(s.seed+'plan-side')()<.5,stretch:ring||tower?0:ship?.16:site?.12:.2,centred:ship||m.interiorPlan?.shape==='station',shrink:ring||tower||site?0:ship?.08:.13};

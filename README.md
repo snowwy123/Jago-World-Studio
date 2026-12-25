@@ -8,7 +8,7 @@ Draw maps, write scenes and connect characters, places and events. Follow those 
 
 Install with Jago Suite, or extract the portable download and open **Jago-World.exe**.
 
-Open the Aster Academy example. Follow Lantern Quay from its map to the people, timeline and story, or start with an empty world and make a place of your own.
+Open **New world** and choose Aster Academy or Wayfarer. Both are complete: people with portraits and families, scenes with choices, a timeline, and maps you can walk down through, from a realm to the cellar of an inn. Or start with an empty world and make a place of your own.
 
 [Find Jago Suite and downloads](https://jagosuite.co.uk/)
 

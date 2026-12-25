@@ -56,7 +56,6 @@ const cityPolishDialogBase=generationDialogSmart;generationDialogSmart=function(
 const cityPolishInstallBase=installGeneratedMap;installGeneratedMap=function(m,s){if($('#refCityInfill')){s.cityInfill=Number($('#refCityInfill').value);s.cityGreenery=$('#refCityGreenery').checked;}cityPolishInstallBase(m,s);};
 Object.assign(window.JagoWorld,{generateCityMap,generationDialogSmart,installGeneratedMap});
 
-const refinedExampleBase=makeExampleWorld;makeExampleWorld=function(){const w=refinedExampleBase();for(const m of w.maps){m.loop.seconds=8;if(m.kind==='city')arrangeMapLabels(m);}return w;};Object.assign(window.JagoWorld,{makeExampleWorld});
 
 document.addEventListener('input',e=>{if(e.target.id==='nAssetSearch')for(const p of document.querySelectorAll('#mapInspector .custom-map-asset'))p.hidden=refAssetSource==='builtin'||(mapAssetQuery&&!p.textContent.toLowerCase().includes(mapAssetQuery.toLowerCase()));});
 

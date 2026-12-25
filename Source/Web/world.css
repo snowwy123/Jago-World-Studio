@@ -194,7 +194,7 @@ body[data-area=Maps] .map-layout{position:absolute;inset:0;display:grid;grid-tem
 .map-breadcrumbs:not(:has(button+span)){display:none}
 #main .map-wrap .map-breadcrumbs button.active{background:none;color:inherit;font-weight:700}
 .map-neighbours{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-top:1px solid var(--j-rule);margin-top:4px;padding-top:4px;max-width:620px}
-.map-neighbours:empty{display:none}
+.map-neighbours:empty{display:none}.map-neighbours>button{flex:0 0 auto;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .segmented{display:flex;gap:2px;background:var(--j-well);border-radius:9px;padding:3px;flex:none}
 #main .segmented button,#main .map-wrap>.map-navigation .segmented button{height:30px;min-height:30px}
 .wr-map-secondary{display:contents}
@@ -361,3 +361,8 @@ body.carto-focus[data-area=Maps] .page-head{right:12px}
 .closer-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:0 0 14px}#dialog .closer-tiles button{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;height:auto;padding:12px;white-space:normal}#dialog .closer-tiles button small{opacity:.75;font-weight:400;line-height:1.35}#dialog .closer-tiles button[aria-checked=true]{outline:3px solid var(--j-pick,#f2b12c);outline-offset:-3px;background:color-mix(in srgb,var(--j-pick,#f2b12c) 20%,transparent)}
 .life-parts{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:8px 0 12px}
 .export-part{border-top:1px solid var(--j-line,#d8dcd6);padding:14px 0 6px}.export-part:first-of-type{border-top:0}.export-part h3{margin:0 0 4px}.export-part p{margin:0 0 10px}
+/* Finished example worlds in the New world dialog. */
+.example-worlds{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin:10px 0}
+.example-world{display:grid;gap:7px;text-align:left;padding:14px 16px;white-space:normal;height:auto;align-content:start}
+.example-world strong{font-size:1.08em}.example-world span{line-height:1.45}.example-world small{opacity:.78}
+.example-tour{line-height:1.55;max-width:64ch}.example-tour h3{margin-top:1.1em}
