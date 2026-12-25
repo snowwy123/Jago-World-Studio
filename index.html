@@ -8260,6 +8260,61 @@ if (world) render();
 window.worldShellReady = true;
 
 // SPDX-License-Identifier: MIT
+// Rain-carved land. Raindrops roll downhill, pick up soil where they run fast and leave it where they slow.
+// Written for Jago from the published droplet method. The same seed always gives the same land.
+(function (root) {
+  'use strict';
+  const random = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  // Ground to start from: ridged, warped noise that repeats at its edges when `wrap` is on.
+  function ground(size, seed, { ridges = 0.6, scale = 4, wrap = true } = {}) {
+    const r = random(seed), P = 256, perm = new Uint8Array(P * 2), gx = new Float32Array(P), gy = new Float32Array(P);
+    const order = Array.from({ length: P }, (_, i) => i); for (let i = P - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    for (let i = 0; i < P; i++) { perm[i] = perm[i + P] = order[i]; const a = r() * Math.PI * 2; gx[i] = Math.cos(a); gy[i] = Math.sin(a); }
+    const at = (x, y, n) => perm[perm[((x % n) + n) % n] + (((y % n) + n) % n)];
+    const noise = (x, y, n) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * u * (u * (u * 6 - 15) + 10), b = v * v * v * (v * (v * 6 - 15) + 10), g = (X, Y) => { const k = at(i + X, j + Y, n); return gx[k] * (u - X) + gy[k] * (v - Y); }; return (g(0, 0) * (1 - a) + g(1, 0) * a) * (1 - b) + (g(0, 1) * (1 - a) + g(1, 1) * a) * b; };
+    const out = new Float32Array(size * size); let lo = 1e9, hi = -1e9;
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const u = x / size, v = y / size, wx = noise(u * 3 + 0.3, v * 3, wrap ? 3 : P) * 0.09, wy = noise(u * 3, v * 3 + 0.7, wrap ? 3 : P) * 0.09;
+      let h = 0, w = 1, f = scale, carry = 1;
+      for (let o = 0; o < 6; o++) { const n = noise((u + wx) * f, (v + wy) * f, wrap ? f : P), ridge = 1 - Math.abs(n) * 2.6, k = (n + 0.12) * (1 - ridges) * 1.6 + ridge * ridge * carry * ridges; h += k * w; carry = Math.max(0.15, Math.min(1, ridge * 1.2)); w *= 0.48; f *= 2; }
+      out[y * size + x] = h; lo = Math.min(lo, h); hi = Math.max(hi, h);
+    }
+    for (let i = 0; i < out.length; i++) out[i] = (out[i] - lo) / Math.max(1e-6, hi - lo);
+    return out;
+  }
+  // Rain falls on `height` in place. Returns how much water ran over each point, for rivers.
+  function rain(height, width, tall, { drops = 60000, seed = 1, wrap = false, strength = 1, keep = null, rivers = null } = {}) {
+    const r = random(seed), flow = rivers || new Float32Array(height.length), brush = [];
+    for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) { const w = Math.max(0, 2.6 - Math.hypot(x, y)); if (w) brush.push([x, y, w]); }
+    const total = brush.reduce((n, b) => n + b[2], 0); for (const b of brush) b[2] /= total;
+    const X = wrap ? (v) => ((v % width) + width) % width : (v) => Math.max(0, Math.min(width - 1, v)), Y = wrap ? (v) => ((v % tall) + tall) % tall : (v) => Math.max(0, Math.min(tall - 1, v));
+    for (let d = 0; d < drops; d++) {
+      let x = r() * width, y = r() * tall, dx = 0, dy = 0, speed = 1, water = 1, soil = 0;
+      for (let life = 0; life < 42; life++) {
+        const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, x0 = X(i), x1 = X(i + 1), y0 = Y(j) * width, y1 = Y(j + 1) * width, a = height[y0 + x0], b = height[y0 + x1], c = height[y1 + x0], e = height[y1 + x1];
+        const sx = (b - a) * (1 - v) + (e - c) * v, sy = (c - a) * (1 - u) + (e - b) * u, here = (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + e * u) * v;
+        dx = dx * 0.08 - sx * 0.92; dy = dy * 0.08 - sy * 0.92; const len = Math.hypot(dx, dy); if (len < 1e-9) break; dx /= len; dy /= len;
+        const nx = x + dx, ny = y + dy; if (!wrap && (nx < 1 || ny < 1 || nx >= width - 2 || ny >= tall - 2)) break;
+        const I = Math.floor(nx), J = Math.floor(ny), U = nx - I, V = ny - J, X0 = X(I), X1 = X(I + 1), Y0 = Y(J) * width, Y1 = Y(J + 1) * width, next = (height[Y0 + X0] * (1 - U) + height[Y0 + X1] * U) * (1 - V) + (height[Y1 + X0] * (1 - U) + height[Y1 + X1] * U) * V, drop = next - here;
+        const room = Math.max(-drop, 0.0016) * speed * water * 5;
+        flow[y0 + x0] += water;
+        if (soil > room || drop > 0) {
+          const put = drop > 0 ? Math.min(drop, soil) : (soil - room) * 0.3; soil -= put;
+          height[y0 + x0] += put * (1 - u) * (1 - v); height[y0 + x1] += put * u * (1 - v); height[y1 + x0] += put * (1 - u) * v; height[y1 + x1] += put * u * v;
+        } else {
+          const take = Math.min((room - soil) * 0.3 * strength, -drop); 
+          for (const [bx, by, w] of brush) { const k = Y(j + by) * width + X(i + bx), hold = keep ? keep[k] : 0, bite = Math.min(height[k], take * w * (1 - hold)); height[k] -= bite; soil += bite; }
+        }
+        speed = Math.sqrt(Math.max(0, speed * speed - drop * 4)); water *= 0.985; x = nx; y = ny; if (wrap) { x = ((x % width) + width) % width; y = ((y % tall) + tall) % tall; }
+      }
+    }
+    return flow;
+  }
+  const api = { ground, rain, random };
+  if (typeof module !== 'undefined') module.exports = api; else root.JagoLand = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+// SPDX-License-Identifier: MIT
 // Files for other programs: virtual tabletop maps with walls, doors and lights, and a folder of linked notes.
 const VTT_LIGHTS={lantern:[4,'ffffc57a'],torch:[5,'ffffb060'],firepit:[6,'ffff9a4a'],campfire:[6,'ffff9a4a'],hearth:[6,'ffff9a4a'],fireplace:[6,'ffff9a4a'],brazier:[5,'ffffa050'],stove:[3,'ffffa868'],candle:[2,'ffffd59a'],'candle-stand':[2,'ffffd59a'],chandelier:[7,'ffffd59a'],'ritual-circle':[4,'ffb48cff'],crystal:[3,'ff8fd8ff'],lamp:[4,'ffffd59a'],lighthouse:[10,'fffff0c0']};
 function vttInside(p,poly){let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])hit=!hit;}return hit;}
@@ -8303,6 +8358,59 @@ const outsideMapDialogBase=mapExportExpanded;mapExportExpanded=function(){outsid
 const outsideExportDialogBase=exportDialog;exportDialog=function(){outsideExportDialogBase();const at=document.querySelector('[data-action="export-data"]');at?.insertAdjacentHTML('beforebegin',btn('Linked notes folder · Obsidian','x-vault'));};
 document.addEventListener('click',async event=>{const b=event.target.closest('[data-action]'),a=b?.dataset.action;if(a==='x-vtt')return vttDialog();if(a!=='x-vtt-save'&&a!=='x-vault')return;b.disabled=true;try{if(a==='x-vault'){const w=publicWorld(document.querySelector('#includeSecrets')?.checked,document.querySelector('#canonOnly')?.checked),made=await markdownVault(w);download(slug(w.name)+'-notes.zip',zipFiles(made.files));toast(made.notes+' linked notes saved. Unzip, then choose Open folder as vault in Obsidian.');}else{const m=currentMap(),made=await universalVTT(m,{across:+document.querySelector('#vttAcross').value,pixels:+document.querySelector('#vttPixels').value,darkness:document.querySelector('#vttDark').checked});download(slug(m.name)+'.dd2vtt',JSON.stringify(made.json),'application/json');const p=document.querySelector('#xExportProgress');if(p)p.textContent=`Saved. ${made.across} × ${made.down} squares at ${made.pixels} pixels each.`;}}catch(e){toast(e.message);}finally{b.disabled=false;}});
 Object.assign(window.JagoWorld,{universalVTT,vttWalls,markdownVault,exportDialog:()=>exportDialog(),mapExportDialog:()=>mapExportExpanded()});
+
+// SPDX-License-Identifier: MIT
+// Rain-worn hills: the map's own heights given detail, worn by rain, shaded, and saved as height maps or solids.
+// contours.hills is absent until used. The rivers already on the map stay where they are and the land dips towards them.
+const wornCache=new WeakMap(),wornShades=new WeakMap();
+const wornRivers=m=>[...(m.terrain?.riverNetwork?.length?m.terrain.riverNetwork:(m.terrain?.rivers||[]).map(points=>({points}))),...m.objects.filter(o=>o.kind==='river'&&!o.hidden)].filter(r=>r.points?.length>1);
+function wornLand(m,across=440){
+ const g=m.terrain?.grid;if(!g?.height)return null;const rivers=wornRivers(m),key=across+'|'+m.width+'x'+m.height+'|'+rivers.map(r=>r.points.length+':'+Math.round(r.points.reduce((n,p)=>n+p[0]*3+p[1],0))).join();
+ let hit=wornCache.get(g);if(hit?.height===g.height&&hit.key===key)return hit.made;
+ const w=across,h=clamp(Math.round(w*m.height/m.width),40,900),n=w*h,seed=[...String(m.generationSettings?.seed||m.id)].reduce((a,c)=>Math.imul(a^c.charCodeAt(0),16777619)>>>0,2166136261),size=Math.max(w,h),detail=JagoLand.ground(size,seed,{ridges:.7,scale:5,wrap:false}),land=new Uint8Array(n),near=new Float32Array(n);
+ const mask=document.createElement('canvas');mask.width=w;mask.height=h;const c=mask.getContext('2d',{willReadFrequently:true}),sx=w/m.width,sy=h/m.height;c.scale(sx,sy);c.fillStyle='#fff';for(const poly of cartoLands(m)){c.fill(new Path2D(linePath(sampleCurve(poly,true),true)));}
+ let px=c.getImageData(0,0,w,h).data;for(let i=0;i<n;i++)land[i]=px[i*4+3]>127?1:0;
+ c.clearRect(0,0,m.width,m.height);c.lineCap=c.lineJoin='round';c.strokeStyle='#fff';for(const [wide,a]of [[34,.12],[22,.2],[12,.35],[5,.7]]){c.globalAlpha=a;c.lineWidth=wide*m.width/1200;for(const r of rivers)c.stroke(new Path2D(linePath(sampleCurve(r.points,false),false)));}
+ px=c.getImageData(0,0,w,h).data;for(let i=0;i<n;i++)near[i]=px[i*4+3]/255;
+ const at=(x,y)=>g.height[clamp(y,0,g.rows-1)*g.cols+clamp(x,0,g.cols-1)]||0,out=new Float32Array(n);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!land[i])continue;const u=(x+.5)/w*g.cols-.5,v=(y+.5)/h*g.rows-.5,a=Math.floor(u),b=Math.floor(v),p=u-a,q=v-b,P=p*p*(3-2*p),Q=q*q*(3-2*q),z=(at(a,b)*(1-P)+at(a+1,b)*P)*(1-Q)+(at(a,b+1)*(1-P)+at(a+1,b+1)*P)*Q;out[i]=Math.max(.02,(z*z*.62+z*.1+detail[y*size+x]*(.05+z*z*.42))*(1-near[i]*.55));}
+ JagoLand.rain(out,w,h,{drops:Math.round(n*.55),seed,strength:1});
+ let top=1e-6;for(let i=0;i<n;i++){out[i]=land[i]?Math.max(.012,out[i]):0;top=Math.max(top,out[i]);}for(let i=0;i<n;i++)out[i]/=top;
+ const made={height:out,land,width:w,tall:h};wornCache.set(g,{height:g.height,key,made});return made;
+}
+// An average of the land around each point, leaving the sea out.
+function wornSoft(z,land,w,h,r){let v=z,k=land;for(const [step,run,lines,gap]of [[1,w,h,w],[w,h,w,1]]){const a=new Float32Array(z.length),b=new Float32Array(z.length);for(let l=0;l<lines;l++){let sum=0,n=0;const at=i=>l*gap+i*step;for(let i=-r;i<run;i++){if(i+r<run){sum+=v[at(i+r)];n+=k[at(i+r)];}if(i-r-1>=0){sum-=v[at(i-r-1)];n-=k[at(i-r-1)];}if(i>=0){a[at(i)]=sum;b[at(i)]=n;}}}v=a;k=b;}return v.map((q,i)=>k[i]>.5?q/k[i]:0);}
+// Light from the top left, as printed maps do: shadow goes down in ink and light goes down in paper.
+function wornShade(m){
+ const r=wornLand(m);if(!r)return '';let hit=wornShades.get(r);if(hit)return hit;const {height:z,land,width:w,tall:h}=r,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),d=g.createImageData(w,h),rise=w*.055;
+ // Whole mountainsides are eased back so the small valleys carry the picture.
+ const wide=wornSoft(z,land,w,h,Math.round(w/26)),slope=(x,y,i,dx,dy)=>{const j=clamp(y+dy,0,h-1)*w+clamp(x+dx,0,w-1);return land[j]?z[j]-wide[j]*.62:z[i]-wide[i]*.62;};
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!land[i])continue;const dx=(slope(x,y,i,1,0)-slope(x,y,i,-1,0))*rise,dy=(slope(x,y,i,0,1)-slope(x,y,i,0,-1))*rise,light=(dx*.5+dy*.62+.6)/Math.hypot(dx,dy,1)-.6,dark=light<0;d.data.set(dark?[44,34,40,165*(1-Math.exp(light*3.4))]:[255,248,226,150*(1-Math.exp(-light*3.4))],i*4);}
+ g.putImageData(d,0,0);hit=c.toDataURL();wornShades.set(r,hit);return hit;
+}
+const reliefContoursBase=cartoContours;cartoContours=function(m,t){const art=reliefContoursBase(m,t),hills=m.contours?.hills;if(!hills||!m.terrain?.grid)return art;return `<image data-worn-hills href="${wornShade(m)}" width="${m.width}" height="${m.height}" preserveAspectRatio="none" opacity="${(hills/100).toFixed(2)}"/>`+art;};
+const reliefEnhanceBase=enhanceMapView;enhanceMapView=function(){reliefEnhanceBase();const box=document.querySelector('#heightDesk');if(!box)return;const s=currentMap().contours||{},row=document.createElement('div');row.innerHTML=field('Rain-worn hills',`<input id="heightHills" type="range" min="0" max="100" step="1" value="${s.hills||0}">`)+'<p class="map-tip">Shades the land as if rain had worn it down, with valleys that follow your rivers.</p>';box.querySelector('summary').after(...row.children);};
+document.addEventListener('change',e=>{if(e.target.id!=='heightHills')return;const value=+e.target.value;mutate(()=>{const m=currentMap(),next={...heightSettings(m)};delete next.hills;if(value)next.hills=value;m.contours=next;});});
+const reliefValidateBase=validateProject;validateProject=function(w){const kept=(w?.maps||[]).map(m=>m?.contours?.hills);reliefValidateBase(w);(w.maps||[]).forEach((m,i)=>{const v=kept[i];if(v===undefined||!m.contours)return;if(typeof v!=='number'||!Number.isFinite(v)||v<0||v>100)throw Error('Invalid height settings.');if(v)m.contours.hills=v;});return w;};
+// 16-bit greyscale, the depth Blender, Unreal, Unity and World Machine expect of a height map.
+async function heightMapPNG(m,across=1024){
+ const r=wornLand(m,across);if(!r)throw Error('This map has no height yet. Generate or sculpt some land first.');const {height:z,width:w,tall:h}=r,raw=new Uint8Array(h*(w*2+1));for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=Math.round(clamp(z[y*w+x],0,1)*65535),o=y*(w*2+1)+1+x*2;raw[o]=v>>8;raw[o+1]=v&255;}
+ const packed=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer()),chunk=(name,data)=>{const b=new Uint8Array(data.length+12),v=new DataView(b.buffer);v.setUint32(0,data.length);for(let i=0;i<4;i++)b[4+i]=name.charCodeAt(i);b.set(data,8);v.setUint32(data.length+8,crc32(b.subarray(4,data.length+8))>>>0);return b;},head=new Uint8Array(13),v=new DataView(head.buffer);v.setUint32(0,w);v.setUint32(4,h);head[8]=16;
+ return new Blob([new Uint8Array([137,80,78,71,13,10,26,10]),chunk('IHDR',head),chunk('IDAT',packed),chunk('IEND',new Uint8Array())],{type:'image/png'});
+}
+// A closed solid with a flat back, longest side in millimetres, sea a clear step below the shore.
+function landSolid(m,{size=160,tall=22,base=3}={}){
+ const r=wornLand(m,260);if(!r)throw Error('This map has no height yet. Generate or sculpt some land first.');const {height:z,land,width:w,tall:h}=r,k=size/Math.max(w-1,h-1),n=w*h,rim=[],points=new Float32Array((n+2*(w+h-2)+1)*3),faces=[];
+ for(let i=0;i<n;i++)points.set([(i%w)*k,(h-1-Math.floor(i/w))*k,base+(land[i]?1+z[i]*tall:0)],i*3);
+ for(let y=0;y<h-1;y++)for(let x=0;x<w-1;x++){const a=y*w+x,b=a+1,c=a+w,d=c+1;faces.push(a,c,b,b,c,d);}
+ for(let x=0;x<w-1;x++)rim.push(x);for(let y=0;y<h-1;y++)rim.push(y*w+w-1);for(let x=w-1;x>0;x--)rim.push((h-1)*w+x);for(let y=h-1;y>0;y--)rim.push(y*w);
+ rim.forEach((q,i)=>points.set([points[q*3],points[q*3+1],0],(n+i)*3));const mid=n+rim.length;points.set([(w-1)*k/2,(h-1)*k/2,0],mid*3);rim.forEach((q,i)=>{const j=(i+1)%rim.length;faces.push(q,rim[j],n+i,rim[j],n+j,n+i,mid,n+i,n+j);});
+ return {points,faces};
+}
+function landSTL(m,options){const {points,faces}=landSolid(m,options),count=faces.length/3,b=new ArrayBuffer(84+count*50),v=new DataView(b);v.setUint32(80,count,true);let o=84;for(let i=0;i<faces.length;i+=3){const p=[0,1,2].map(k=>[...points.subarray(faces[i+k]*3,faces[i+k]*3+3)]),u=p[1].map((q,k)=>q-p[0][k]),t=p[2].map((q,k)=>q-p[0][k]),c=[u[1]*t[2]-u[2]*t[1],u[2]*t[0]-u[0]*t[2],u[0]*t[1]-u[1]*t[0]],l=Math.hypot(...c)||1;for(const q of [c.map(q=>q/l),...p])for(const e of q){v.setFloat32(o,e,true);o+=4;}o+=2;}return new Blob([b],{type:'model/stl'});}
+const reliefMapDialogBase=mapExportExpanded;mapExportExpanded=function(){reliefMapDialogBase();if(!currentMap()?.terrain?.grid)return;const at=document.querySelector('[data-action="x-vtt"]');at?.closest('.row')?.insertAdjacentHTML('afterend',`<div class="row" id="landExports">${btn('Land for 3D printing · STL','x-land-stl')}${btn('Height map · 16-bit PNG','x-land-height')}</div>`);};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-action="x-land-stl"],[data-action="x-land-height"]');if(!b)return;b.disabled=true;try{const m=currentMap(),name=slug(m.name||'map');if(b.dataset.action==='x-land-stl'){download(name+'-land.stl',landSTL(m));toast('Land saved, 160 mm along its longest side. It opens in slicers and in Jago 3D.');}else{download(name+'-height.png',await heightMapPNG(m));toast('Height map saved. White is the highest point and black is the sea.');}}catch(x){toast(x.message);}finally{b.disabled=false;}});
+Object.assign(window.JagoWorld,{wornLand,heightMapPNG,landSolid,landSTL,validateProject,enhanceMapView,mapExportDialog:()=>mapExportExpanded()});
 
 /* SPDX-License-Identifier: MIT · The designed world book: cover, cast, chapters, plates and margins */
 'use strict';

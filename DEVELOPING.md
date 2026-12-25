@@ -40,3 +40,5 @@ Run `node Source/Tests/heights-measure-names.cjs [an earlier index.html]`; the s
 - `map-legible.js` sizes places on new land maps, opens the ground around them and their names, and strengthens lettering. It never touches anything that was already on the map. `Tests/map-stamps-rooms.cjs` checks stamps and rooms.
 - Starters marked `hidden` (`station`, `spacecraft`) duplicate the ring station and cruiser. They stay defined so saved presets keep working.
 - `onLand` keeps each coast's extent only until the current task ends, because coasts can be dragged.
+
+`height-relief.js` adds Rain-worn hills (`map.contours.hills`, absent until used), a 16-bit height map and a printable solid. It refines the map's own height grid, lowers it along `terrain.riverNetwork` and drawn rivers, and wears it with `land-carve.js`, a copy of the one in Pulse. Check: height-relief-browser.cjs.
