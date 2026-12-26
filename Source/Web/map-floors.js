@@ -96,7 +96,13 @@ function mapWays(m){
  return list;
 }
 const WAY_ICONS={up:'M-5 5H-1V1H3V-3H7M-6-1V-6M-9-3.4L-6-6.6L-3-3.4',down:'M7-5H3V-1H-1V3H-5M6 0V5.6M3 3L6 6.2L9 3',in:'M-1-6.4A5.6 5.6 0 1 0 -.9-6.4M3.2 3.4L7 7.2M-4-.8H2M-1-3.8V2.2',road:'M-6.5 0H6M1.6-4.4L6.2 0L1.6 4.4'};
-const wayScale=m=>{const stage=$('#mapStage'),wide=stage?.clientWidth||900,tall=stage?.clientHeight||600,v=mapViewport||{w:m.width,h:m.height};return Math.max(v.w/wide,v.h/tall);};
+// Measuring the stage lays the whole map out, so a new page starts from the last size in the same window. The size is checked
+// again just before the page is drawn, and the marks are corrected if it changed.
+let waySize=null,wayCheck=0;
+function measureWays(){const stage=$('#mapStage');waySize={wide:stage?.clientWidth||900,tall:stage?.clientHeight||600,seen:innerWidth+'x'+innerHeight};return waySize;}
+function checkWays(){if(!wayCheck)wayCheck=requestAnimationFrame(()=>{wayCheck=0;if(!$('#mapStage')||!waySize)return;const was=waySize,now=measureWays();if(was.wide!==now.wide||was.tall!==now.tall)scaleWays();});}
+const wayScale=m=>{let size=waySize;if(size?.seen===innerWidth+'x'+innerHeight)checkWays();else size=measureWays();const v=mapViewport||{w:m.width,h:m.height};return Math.max(v.w/size.wide,v.h/size.tall);};
+function scaleWays(){const m=currentMap(),marks=document.querySelectorAll('#mapStage .map-way');if(m&&marks.length){const k=wayScale(m).toFixed(4);for(const g of marks)g.setAttribute('transform',g.getAttribute('transform').replace(/scale\([^)]*\)/,`scale(${k})`));}}
 function wayMarks(m){const k=wayScale(m);return mapWays(m).map((w,i)=>`<g class="map-way way-${w.icon}" data-way="${i}" transform="translate(${w.at[0].toFixed(1)} ${w.at[1].toFixed(1)}) scale(${k.toFixed(4)})" role="button" aria-label="${esc(w.title)}"><title>${esc(w.title)}</title><circle class="way-hit" r="20"/><circle class="way-disc" r="13"/><path d="${WAY_ICONS[w.icon]}"/></g>`).join('');}
 function goWay(w){const from=currentMap(),same=w.to.complexId&&w.to.complexId===from.complexId,v=same&&mapViewport?clone(mapViewport):null;travelTo(w.to.id,{icon:w.icon,viewport:v,pin:w.pin});}
 const calmMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -109,7 +115,7 @@ let floorGhost=true;try{floorGhost=localStorage.getItem('jago-world-floor-ghost'
 // A pencil trace of the floor below, for the person editing. It is never part of an export.
 function ghostMarks(m){if(!floorGhost||!m.complexId)return '';const below=complexFloors(m).find(x=>(x.floorIndex||0)<(m.floorIndex||0));if(!below)return '';const t=mapTheme(m);return `<g class="floor-ghost" pointer-events="none" fill="none" stroke="${t.ink}" stroke-width="2.4" stroke-dasharray="9 7" opacity=".32">${below.objects.filter(o=>o.room||o.buildingShell).map(o=>`<path d="M${o.points.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')}Z"/>`).join('')}</g>`;}
 function dressStage(){const stage=$('#mapStage'),svg=stage?.querySelector(':scope > svg'),m=currentMap();if(!svg||!m)return;svg.querySelector(':scope > .map-ways')?.remove();const art=ghostMarks(m)+wayMarks(m);if(!art)return;const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','map-ways');g.innerHTML=art;svg.append(g);}
-const waysZoomBase=updateCartoZoom;updateCartoZoom=function(){waysZoomBase();const m=currentMap(),marks=document.querySelectorAll('#mapStage .map-way');if(marks.length){const k=wayScale(m).toFixed(4);for(const g of marks)g.setAttribute('transform',g.getAttribute('transform').replace(/scale\([^)]*\)/,`scale(${k})`));}};
+const waysZoomBase=updateCartoZoom;updateCartoZoom=function(){waysZoomBase();scaleWays();};
 const waysPaintBase=paintStage;paintStage=function(stage){stage?.querySelector('.map-ways')?.remove();waysPaintBase(stage);dressStage();};
 document.addEventListener('pointerdown',e=>{const g=e.target.closest?.('#mapStage .map-way');if(!g||e.button)return;e.stopPropagation();e.preventDefault();const w=mapWays(currentMap())[+g.dataset.way];if(w)goWay(w);},true);
 

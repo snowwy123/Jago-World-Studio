@@ -16,7 +16,8 @@ render=function(){
  if(view==='storyroom'){const first=$('.fields.card');if(first){const d=document.createElement('details');d.className='card studio-context';d.open=!world.storyContext.sceneId;d.innerHTML='<summary>Choose scene, place and today’s focus</summary>';first.before(d);d.append(first);}const h=$('.page-head');h?.insertAdjacentHTML('beforeend',btn(studioFocusStory?'Show workspace tools':'Focus on the story','studio-story-focus'));main.classList.toggle('studio-story-focused',studioFocusStory);}
  else main.classList.remove('studio-story-focused');
  for(const b of document.querySelectorAll('button[title]:not([aria-label])'))if(b.textContent.trim().length<3)b.setAttribute('aria-label',b.title);
- studioLastContext=studioContext();
+ // The scroll position is read just before the page is drawn. Reading it here would lay a large map out twice.
+ const context=studioLastContext={worldId:world.id,view,selectedEntry,selectedDoc,selectedMap,scroll:0};requestAnimationFrame(()=>{if(studioLastContext===context)context.scroll=$('#main')?.scrollTop||0;});
 };
 document.addEventListener('scroll',e=>{if(e.target===$('#main')&&studioLastContext)studioLastContext.scroll=e.target.scrollTop;},true);
 document.addEventListener('click',e=>{const a=e.target.closest('[data-action]')?.dataset.action;if(a==='studio-back')studioBack();if(a==='studio-story-focus'){studioFocusStory=!studioFocusStory;render();}},true);

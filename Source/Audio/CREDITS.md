@@ -3,6 +3,7 @@
 Calm Ambient 2 (Synthwave 15k) — The Cynic Project / cynicmusic.com / pixelsphere.org.
 Creator page: https://opengameart.org/content/calm-ambient-2-synthwave-15k
 Licence: CC0 1.0 Universal, as offered on the creator's page, checked 8 October 2026.
+The bundled copy was re-encoded in December 2026 at a lower bit rate to make the download smaller. The music is otherwise unchanged.
 
 Seven original, unmodified effects from Kenney's RPG Audio pack: bookOpen, bookFlip1, doorOpen_1, doorClose_1, footstep00, handleCoins, metalLatch.
 Creator page: https://kenney.nl/assets/rpg-audio

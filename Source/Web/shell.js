@@ -153,7 +153,6 @@ render = function () {
   if (!world) return;
   shellMaps();
   shellFields($('#main'));
-  $('.hero-map svg')?.setAttribute('preserveAspectRatio', 'xMidYMid slice');
   const head = $('#main>.page-head');
   if (head && view !== 'maps') {
     const back = $('#main>.studio-return');
